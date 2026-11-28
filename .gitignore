@@ -1,0 +1,8 @@
+.DS_Store
+**/.DS_Store
+
+# MATLAB generated files
+*.asv
+*.m~
+slprj/
+codegen/
