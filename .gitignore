@@ -6,6 +6,3 @@
 *.m~
 slprj/
 codegen/
-
-# Local MATLAB Drive sync root
-scs-matlab/
