@@ -6,14 +6,19 @@ end
 
 function setupOnce(testCase)
     testDirectory = fileparts(mfilename('fullpath'));
-    portfolioDirectory = fullfile(fileparts(testDirectory), 'portfolios');
+    matlabDirectory = fileparts(testDirectory);
+    portfolioDirectory = fullfile(matlabDirectory, 'portfolios');
+    characteristicDirectory = fullfile(matlabDirectory, 'characteristics');
     addpath(portfolioDirectory, '-begin');
+    addpath(characteristicDirectory, '-begin');
     testCase.TestData.portfolioDirectory = portfolioDirectory;
+    testCase.TestData.characteristicDirectory = characteristicDirectory;
 end
 
 
 function teardownOnce(testCase)
     rmpath(testCase.TestData.portfolioDirectory);
+    rmpath(testCase.TestData.characteristicDirectory);
 end
 
 
@@ -117,4 +122,39 @@ function testMinusOneReturnClosesPosition(testCase)
         'AbsTol', 1e-14);
     verifyEqual(testCase, endingHoldings, [-0.55; 0], ...
         'AbsTol', 1e-14);
+end
+
+
+function testNonlinearExpansionCountNamesAndValues(testCase)
+    base = [-0.5, 0.5; 0, -0.5; 0.5, 0];
+    [expanded, names, diagnostics] = ...
+        scs_expand_nonlinear(base, {'a', 'b'});
+    verifySize(testCase, expanded, [3, 7]);
+    verifyEqual(testCase, names, ...
+        {'r_a', 'r_b', 'rX_a__b', 'r2_a', 'r2_b', 'r3_a', 'r3_b'});
+    verifyEqual(testCase, expanded(:, 3), [-0.5; 0.25; 0.25], ...
+        'AbsTol', 1e-14);
+    verifyEqual(testCase, expanded(:, 4), [0.25; -0.5; 0.25], ...
+        'AbsTol', 1e-14);
+    verifyEqual(testCase, diagnostics.expanded_count, 7);
+    verifyEqual(testCase, diagnostics.interaction_count, 1);
+end
+
+
+function testNonlinearExpansionPaperCounts(testCase)
+    base50 = zeros(2, 50);
+    ids50 = arrayfun(@(value) sprintf('x%d', value), ...
+        1:50, 'UniformOutput', false);
+    [expanded50, ~, diagnostics50] = ...
+        scs_expand_nonlinear(base50, ids50);
+    verifySize(testCase, expanded50, [2, 1375]);
+    verifyEqual(testCase, diagnostics50.expanded_count, 1375);
+
+    base80 = zeros(1, 80);
+    ids80 = arrayfun(@(value) sprintf('x%d', value), ...
+        1:80, 'UniformOutput', false);
+    [expanded80, ~, diagnostics80] = ...
+        scs_expand_nonlinear(base80, ids80);
+    verifySize(testCase, expanded80, [1, 3400]);
+    verifyEqual(testCase, diagnostics80.expanded_count, 3400);
 end

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "source": "Main paper Section 4.3, equations (32)-(33)",
+  "input": "rank-transformed, zero-net, unit-gross base characteristics with remaining missing values replaced by zero",
+  "families": [
+    "base",
+    "pairwise_products_i_less_than_j",
+    "squares",
+    "cubes"
+  ],
+  "ordering": "base in input order; pairwise products in lexicographic input-index order; squares in input order; cubes in input order",
+  "derived_normalization": "subtract the cross-sectional mean and divide by the cross-sectional sum of absolute deviations",
+  "rerank_after_derivation": false,
+  "naming": {
+    "base": "r_<id>",
+    "pairwise": "rX_<left>__<right>",
+    "square": "r2_<id>",
+    "cube": "r3_<id>"
+  },
+  "expected_counts": {
+    "formula": "n + n*(n-1)/2 + n + n = n*(n+5)/2",
+    "n_50": 1375,
+    "n_80": 3400
+  },
+  "cross_validation_folds": 2
+}

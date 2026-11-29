@@ -112,6 +112,15 @@ class ReplicationConfigTest(unittest.TestCase):
         self.assertEqual(config["expected_net_weight"], 0)
         self.assertEqual(config["expected_gross_weight"], 1)
 
+    def test_nonlinear_characteristic_counts_and_no_reranking(self):
+        path = REPOSITORY / "code" / "config" / "nonlinear_characteristics.json"
+        config = json.loads(path.read_text(encoding="utf-8"))
+
+        self.assertFalse(config["rerank_after_derivation"])
+        self.assertEqual(config["expected_counts"]["n_50"], 1375)
+        self.assertEqual(config["expected_counts"]["n_80"], 3400)
+        self.assertEqual(config["cross_validation_folds"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
