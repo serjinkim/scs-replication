@@ -25,10 +25,11 @@ regression test. The files under `scs-og-code/` remain frozen.
 - **Risk:** `scs_main.m` cannot programmatically preserve the L1/L2 estimates
   needed for an auditable replication.
 - **Resolution:** the compatibility build exposes already-computed grids,
-  cross-validation surfaces, selected indices, and fold coefficients, then
-  returns the updated structure. It does not add or change estimator or
-  cross-validation calls. Full-sample sparse coefficient-path construction is
-  still missing from the release and remains a later replication task.
+  standard errors, cross-validation surfaces, selected indices, and fold
+  coefficients, then returns the updated structure. It does not add or change
+  estimator or cross-validation calls. Full-sample sparse coefficient-path
+  construction is still missing from the release and remains a later
+  replication task.
 
 ## KD-003 - L1/L2 always creates a figure
 

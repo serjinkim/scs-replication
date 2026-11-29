@@ -39,12 +39,18 @@ class AuthorCompatibilityPatchTest(unittest.TestCase):
 
             self.assertEqual(first_output, second_output)
             self.assertEqual(first["output_sha256"], second["output_sha256"])
+            self.assertEqual(first["patch_version"], 2)
             self.assertEqual(len(first["transformations"]), 4)
             self.assertIn(
                 b"function [estimates] = SCS_L1L2est(", first_output
             )
             self.assertIn(b"estimates = p;", first_output)
             self.assertEqual(first_output.count(b"estimates = p;"), 2)
+            self.assertIn(b"p.L2_standard_error_paths = se;", first_output)
+            self.assertIn(
+                b"p.optimal_model_L2.standard_errors = se(:, iL2opt);",
+                first_output,
+            )
             self.assertIn(b"if p.plot_objective", first_output)
 
         self.assertEqual(source.read_bytes(), original)
@@ -55,6 +61,7 @@ class AuthorCompatibilityPatchTest(unittest.TestCase):
             REPOSITORY / "data" / "manifests" / "author_compat_patch.json"
         )
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["patch_version"], 2)
         patch_path = REPOSITORY / "data" / "manifests" / "author_compat.patch"
 
         with tempfile.TemporaryDirectory() as directory:

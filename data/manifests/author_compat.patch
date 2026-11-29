@@ -3,12 +3,14 @@
 @@ -3 +3 @@
 -function [estimates] = SCS_L2est(dates, re, market, freq, anomalies, p) % p is a structure of parameters
 +function [estimates] = SCS_L1L2est(dates, re, market, freq, anomalies, p) % p is a structure of parameters
-@@ -263,0 +264,4 @@
+@@ -263,0 +264,6 @@
 +p.L2_kappa_grid = x;
 +p.L2_penalty_grid = l;
 +p.L2_degrees_of_freedom = df;
 +p.L2_cv_folds = objL2_folds;
-@@ -355,4 +359,19 @@
++p.L2_standard_error_paths = se;
++p.optimal_model_L2.standard_errors = se(:, iL2opt);
+@@ -355,4 +361,19 @@
 -
 -
 -%% Plot L1/L2 countour map

@@ -1,8 +1,8 @@
 {
   "output_line_endings": "CRLF",
   "output_path": "data/interim/author_compat/SCS_L1L2est.m",
-  "output_sha256": "7d203079e506df1ea74e22fe5e465cdc4100a95abe353e02872900cd7b719542",
-  "patch_version": 1,
+  "output_sha256": "7ea20da4b47405b4779fbf15f2fbd6772d3ea465e1dd6c84e16077b6b1dd1c0c",
+  "patch_version": 2,
   "schema_version": 1,
   "source_line_endings": "CRLF",
   "source_path": "scs-og-code/SCS_L1L2est.m",
@@ -14,7 +14,7 @@
     },
     {
       "id": "l2_output_instrumentation",
-      "purpose": "Expose already-computed L2 grids, degrees of freedom, and CV folds."
+      "purpose": "Expose already-computed L2 grids, degrees of freedom, CV folds, and standard errors."
     },
     {
       "id": "l1l2_output_instrumentation",

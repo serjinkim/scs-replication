@@ -13,7 +13,7 @@ from pathlib import Path
 EXPECTED_SOURCE_SHA256 = (
     "74304db82004dc986e100579622510d2233d558d89923795829b547d7fa0081c"
 )
-PATCH_VERSION = 1
+PATCH_VERSION = 2
 
 
 def sha256_bytes(value: bytes) -> str:
@@ -58,6 +58,8 @@ def build_compat_source(source: bytes) -> tuple[bytes, list[dict[str, str]]]:
             b"p.L2_penalty_grid = l;",
             b"p.L2_degrees_of_freedom = df;",
             b"p.L2_cv_folds = objL2_folds;",
+            b"p.L2_standard_error_paths = se;",
+            b"p.optimal_model_L2.standard_errors = se(:, iL2opt);",
             b"",
         ]
     )
@@ -70,7 +72,7 @@ def build_compat_source(source: bytes) -> tuple[bytes, list[dict[str, str]]]:
     changes.append(
         {
             "id": "l2_output_instrumentation",
-            "purpose": "Expose already-computed L2 grids, degrees of freedom, and CV folds.",
+            "purpose": "Expose already-computed L2 grids, degrees of freedom, CV folds, and standard errors.",
         }
     )
 
