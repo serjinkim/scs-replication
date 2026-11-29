@@ -1,6 +1,10 @@
 .DS_Store
 **/.DS_Store
 
+# Papers kept locally for reference
+/scs.pdf
+/online_appendix.pdf
+
 # MATLAB generated files
 *.asv
 *.m~
