@@ -59,6 +59,17 @@ regression test. The files under `scs-og-code/` remain frozen.
 - **Resolution:** the repository drivers write metadata and aggregate numerical
   results while calling the released estimator unchanged.
 
+## KD-006 - main script cannot produce all released-input paper panels
+
+- **Evidence:** the paper's FF25 section requires dual-penalty results in raw
+  return and PC space, but the `ff25` branch of `scs_main.m` calls only
+  `SCS_L2est`. The default anomaly branch calls L1/L2 only for raw returns
+  unless `rotate_PC` is manually changed.
+- **Risk:** a successful default run is not a reproduction of Figures 1-4.
+- **Resolution:** `code/config/author_benchmarks.json` declares separate FF25
+  and anomaly L1/L2 cases for raw returns and PCs. The instrumented driver runs
+  one explicit case at a time and labels every result as patched author code.
+
 ## Acceptance rule
 
 A compatibility patch is accepted only if its source hash, exact textual

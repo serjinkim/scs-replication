@@ -15,15 +15,25 @@ class ReplicationConfigTest(unittest.TestCase):
 
         self.assertEqual(len(identifiers), len(set(identifiers)))
         self.assertEqual(
-            set(identifiers), {"ff25_daily_l2", "anomaly50_daily_l2"}
+            set(identifiers),
+            {
+                "ff25_daily_l2",
+                "anomaly50_daily_l2",
+                "ff25_daily_l1l2_raw",
+                "ff25_daily_l1l2_pc",
+                "anomaly50_daily_l1l2_raw",
+                "anomaly50_daily_l1l2_pc",
+            },
         )
         for case in cases:
-            self.assertEqual(case["estimator"], "SCS_L2est")
+            self.assertIn(case["estimator"], {"SCS_L2est", "SCS_L1L2est"})
             self.assertEqual(case["objective"], "CSR2")
             self.assertEqual(case["gridsize"], 100)
             self.assertEqual(case["kfold"], 3)
             self.assertGreater(case["expected_rows"], 0)
             self.assertGreater(case["expected_assets"], 0)
+            if case["estimator"] == "SCS_L1L2est":
+                self.assertEqual(case["status"], "patched_author_code")
 
     def test_tolerances_are_positive_and_repeatability_is_tighter(self):
         path = REPOSITORY / "code" / "config" / "tolerances.json"

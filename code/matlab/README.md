@@ -56,3 +56,13 @@ The builder refuses an unknown source hash, preserves the original CRLF line
 endings, writes the execution copy only under ignored `data/interim/`, and
 records an auditable manifest and unified diff under `data/manifests/`. The
 compatibility result must be labeled as patched-author-code output.
+
+The prepared single-case driver is:
+
+```sh
+matlab -batch "addpath('code/matlab/drivers'); run_author_l1l2_benchmark('ff25_daily_l1l2_raw')"
+```
+
+Available patched cases cover FF25 and 50 anomalies in both raw-return and PC
+space. They correspond to the released inputs only; no WFR or interaction case
+is declared because those model-ready inputs are absent from the release.
