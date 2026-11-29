@@ -38,6 +38,17 @@ class ReplicationConfigTest(unittest.TestCase):
             if case["estimator"] == "SCS_L1L2est":
                 self.assertEqual(case["status"], "patched_author_code")
 
+        repeatability = (
+            REPOSITORY
+            / "code"
+            / "matlab"
+            / "validation"
+            / "run_author_l1l2_repeatability.m"
+        ).read_text(encoding="utf-8")
+        self.assertIn("same_structure(first.result, second.result)", repeatability)
+        self.assertIn("compatibility_output_sha256", repeatability)
+        self.assertIn("numeric_value_count", repeatability)
+
     def test_tolerances_are_positive_and_repeatability_is_tighter(self):
         path = REPOSITORY / "code" / "config" / "tolerances.json"
         config = json.loads(path.read_text(encoding="utf-8"))

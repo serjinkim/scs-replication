@@ -67,6 +67,17 @@ Available patched cases cover FF25 and 50 anomalies in both raw-return and PC
 space. They correspond to the released inputs only; no WFR or interaction case
 is declared because those model-ready inputs are absent from the release.
 
+Run any patched case twice and compare every returned numeric field, nested CV
+object, label, shape, source hash, and compatibility-patch hash with:
+
+```sh
+matlab -batch "addpath('code/matlab/validation'); run_author_l1l2_repeatability('anomaly50_daily_l1l2_raw')"
+```
+
+This can be substantially slower than the L2 repeatability gate because it
+runs the complete sparse grid twice. The two runs must satisfy the frozen
+repeatability tolerances; the driver never relaxes them after observing output.
+
 ## Prepared Internet Appendix Table 1 benchmark
 
 The released daily 50-anomaly input is sufficient to check all 150 published
