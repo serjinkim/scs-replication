@@ -11,6 +11,15 @@
   "row_order_config": "code/config/characteristics/anomalies.json",
   "row_order_field": "signals[].author_return_column",
   "expected_row_count": 50,
+  "annualization_factor": 252,
+  "cutoff_date": "2005-01-01",
+  "expected_input": {
+    "rows": 11141,
+    "pre_2005_rows": 7869,
+    "post_2005_rows": 3272,
+    "first_date": "1973-11-01",
+    "last_date": "2017-12-29"
+  },
   "published_decimals": 1,
   "comparison_half_width": 0.050000001,
   "units": "annualized_percent",

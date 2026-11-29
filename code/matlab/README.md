@@ -67,6 +67,20 @@ Available patched cases cover FF25 and 50 anomalies in both raw-return and PC
 space. They correspond to the released inputs only; no WFR or interaction case
 is declared because those model-ready inputs are absent from the release.
 
+## Prepared Internet Appendix Table 1 benchmark
+
+The released daily 50-anomaly input is sufficient to check all 150 published
+mean-return cells (50 portfolios in the full, pre-2005, and post-2005 samples):
+
+```sh
+matlab -batch "addpath('code/matlab/drivers'); run_appendix_table_01_benchmark"
+```
+
+The driver uses the author loader, checks the frozen 50-column order and sample
+counts, annualizes daily means by 252, and writes the three registered target
+artifacts under `results/appendix/table_01/`. A passing run must place every
+unrounded estimate inside the paper's one-decimal rounding interval.
+
 ## MATLAB tests
 
 From the repository root, run the synthetic MATLAB tests with:

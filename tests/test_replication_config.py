@@ -246,6 +246,29 @@ class ReplicationConfigTest(unittest.TestCase):
                 self.assertEqual(len(values), expected_count)
                 self.assertTrue(all(math.isfinite(value) for value in values))
 
+        appendix1_path = (
+            REPOSITORY / "code" / "config" / "published_appendix_table_01.json"
+        )
+        appendix1 = json.loads(appendix1_path.read_text(encoding="utf-8"))
+        self.assertEqual(appendix1["annualization_factor"], 252)
+        self.assertEqual(appendix1["cutoff_date"], "2005-01-01")
+        self.assertEqual(appendix1["expected_input"]["rows"], 11141)
+        self.assertEqual(
+            appendix1["expected_input"]["pre_2005_rows"]
+            + appendix1["expected_input"]["post_2005_rows"],
+            appendix1["expected_input"]["rows"],
+        )
+        driver = (
+            REPOSITORY
+            / "code"
+            / "matlab"
+            / "drivers"
+            / "run_appendix_table_01_benchmark.m"
+        )
+        driver_text = driver.read_text(encoding="utf-8")
+        for artifact in ("data.json", "table.csv", "verification.json"):
+            self.assertIn(artifact, driver_text)
+
     def test_published_appendix_pc_variance_points_are_well_formed(self):
         path = REPOSITORY / "code" / "config" / "published_appendix_table_03.json"
         config = json.loads(path.read_text(encoding="utf-8"))
