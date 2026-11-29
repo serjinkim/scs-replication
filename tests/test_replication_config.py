@@ -1,5 +1,6 @@
 import json
 import csv
+import math
 import re
 import unittest
 from pathlib import Path
@@ -219,6 +220,65 @@ class ReplicationConfigTest(unittest.TestCase):
             self.assertEqual(set(row["estimates"]), set(columns))
             for estimate in row["estimates"].values():
                 self.assertGreater(estimate["standard_error"], 0)
+
+    def test_published_appendix_mean_return_tables_match_characteristic_counts(self):
+        anomaly_path = (
+            REPOSITORY / "code" / "config" / "characteristics" / "anomalies.json"
+        )
+        anomalies = json.loads(anomaly_path.read_text(encoding="utf-8"))
+        wfr_path = REPOSITORY / "code" / "config" / "characteristics" / "wfr.json"
+        wfr = json.loads(wfr_path.read_text(encoding="utf-8"))
+        expected_counts = {
+            "published_appendix_table_01.json": len(anomalies["signals"]),
+            "published_appendix_table_02.json": len(
+                wfr["ratio_characteristics"] + wfr["return_characteristics"]
+            ),
+        }
+
+        for filename, expected_count in expected_counts.items():
+            path = REPOSITORY / "code" / "config" / filename
+            config = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(config["expected_row_count"], expected_count)
+            self.assertEqual(
+                set(config["columns"]), {"full_sample", "pre_2005", "post_2005"}
+            )
+            for values in config["columns"].values():
+                self.assertEqual(len(values), expected_count)
+                self.assertTrue(all(math.isfinite(value) for value in values))
+
+    def test_published_appendix_pc_variance_points_are_well_formed(self):
+        path = REPOSITORY / "code" / "config" / "published_appendix_table_03.json"
+        config = json.loads(path.read_text(encoding="utf-8"))
+
+        self.assertEqual(config["target_id"], "appendix_table_03")
+        self.assertEqual(config["source"]["pdf_page"], 21)
+        self.assertEqual(len(config["datasets"]), 5)
+        self.assertEqual(
+            len({dataset["dataset_id"] for dataset in config["datasets"]}), 5
+        )
+        for dataset in config["datasets"]:
+            pcs = [point["pc"] for point in dataset["points"]]
+            cumulative = [point["cumulative"] for point in dataset["points"]]
+            self.assertEqual(pcs, sorted(pcs))
+            self.assertLessEqual(max(pcs), dataset["expected_factor_count"])
+            self.assertEqual(cumulative, sorted(cumulative))
+            for point in dataset["points"]:
+                self.assertGreaterEqual(point["variance"], 0)
+                self.assertGreaterEqual(point["cumulative"], 0)
+                self.assertLessEqual(point["cumulative"], 100)
+
+    def test_every_published_table_contract_is_registered(self):
+        registry_path = REPOSITORY / "code" / "config" / "replication_targets.json"
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        registered = {target["id"] for target in registry["targets"]}
+        contracts = sorted(
+            (REPOSITORY / "code" / "config").glob("published_*_table_*.json")
+        )
+
+        self.assertEqual(len(contracts), 7)
+        for path in contracts:
+            contract = json.loads(path.read_text(encoding="utf-8"))
+            self.assertIn(contract["target_id"], registered)
 
 
 if __name__ == "__main__":
