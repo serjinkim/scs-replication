@@ -11,6 +11,19 @@
   "comparison_half_width": 0.050000001,
   "units": "percent",
   "preprocessing": "all portfolios orthogonalized with respect to the aggregate market",
+  "dataset_preprocessing": {
+    "ff25": {
+      "demarket_unconditionally": true,
+      "devol_unconditionally": true,
+      "covariance": "author regcov.m"
+    },
+    "managed_portfolios": {
+      "demarket_unconditionally": true,
+      "devol_unconditionally": false,
+      "input_is_already_volatility_scaled": true,
+      "covariance": "author regcov.m"
+    }
+  },
   "datasets": [
     {
       "dataset_id": "ff25",

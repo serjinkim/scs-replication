@@ -92,6 +92,21 @@ counts, annualizes daily means by 252, and writes the three registered target
 artifacts under `results/appendix/table_01/`. A passing run must place every
 unrounded estimate inside the paper's one-decimal rounding interval.
 
+## Prepared partial Internet Appendix Table 3 benchmark
+
+The release also contains two of the five model-ready inputs needed for the PC
+variance table. Verify the FF25 and 50-anomaly panels with:
+
+```sh
+matlab -batch "addpath('code/matlab/drivers'); run_appendix_table_03_available_benchmark"
+```
+
+This uses the released `demarket.m` and `regcov.m`, plus the released FF25
+unconditional volatility equalization. It writes an author-benchmark result,
+not the final registered Appendix Table 3 artifacts: WFR and both interaction
+panels remain missing, and the output explicitly sets `complete_target` to
+false.
+
 ## MATLAB tests
 
 From the repository root, run the synthetic MATLAB tests with:

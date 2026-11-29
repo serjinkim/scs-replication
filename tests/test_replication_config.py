@@ -286,6 +286,14 @@ class ReplicationConfigTest(unittest.TestCase):
 
         self.assertEqual(config["target_id"], "appendix_table_03")
         self.assertEqual(config["source"]["pdf_page"], 21)
+        self.assertTrue(
+            config["dataset_preprocessing"]["ff25"]["devol_unconditionally"]
+        )
+        self.assertFalse(
+            config["dataset_preprocessing"]["managed_portfolios"][
+                "devol_unconditionally"
+            ]
+        )
         self.assertEqual(len(config["datasets"]), 5)
         self.assertEqual(
             len({dataset["dataset_id"] for dataset in config["datasets"]}), 5
@@ -300,6 +308,17 @@ class ReplicationConfigTest(unittest.TestCase):
                 self.assertGreaterEqual(point["variance"], 0)
                 self.assertGreaterEqual(point["cumulative"], 0)
                 self.assertLessEqual(point["cumulative"], 100)
+
+        driver = (
+            REPOSITORY
+            / "code"
+            / "matlab"
+            / "drivers"
+            / "run_appendix_table_03_available_benchmark.m"
+        ).read_text(encoding="utf-8")
+        self.assertIn("complete_target = false", driver)
+        self.assertIn("missing_datasets", driver)
+        self.assertIn("scs_pc_variance", driver)
 
     def test_every_published_table_contract_is_registered(self):
         registry_path = REPOSITORY / "code" / "config" / "replication_targets.json"
