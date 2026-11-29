@@ -1,0 +1,26 @@
+# MATLAB replication code
+
+All economic transformations and estimators belong here unless they already
+exist in `scs-og-code/`. New code should wrap the author implementation and
+leave the reference tree unchanged.
+
+## Prepared Gate 0 smoke check
+
+After completing the raw-data inspection handoff, the executor can validate
+MATLAB compatibility and the bundled author inputs from the repository root:
+
+```sh
+matlab -batch "addpath('code/matlab/drivers'); run_author_smoke"
+```
+
+This command does not estimate the paper models. It loads daily and monthly
+FF25 and 50-anomaly inputs through the author loaders, validates dates and
+dimensions, records the MATLAB environment, and writes:
+
+```text
+data/manifests/author_matlab_smoke.json
+```
+
+The script has been statically reviewed but cannot be executed on the code
+author's computer because MATLAB is not installed there. The executor must
+return the exact error report rather than patching it locally if it fails.

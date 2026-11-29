@@ -4,6 +4,10 @@ This is the only authoritative run instruction for the data executor. It must
 name one bounded task, its input manifest, exact command, expected artifacts,
 and stop conditions. The code author updates it before every remote run.
 
+The executor runs preprocessing but does not write or hot-fix the
+preprocessing implementation. All code changes are made by the code author,
+reviewed in Git, and then pulled onto the execution computer.
+
 ## Technology policy
 
 - Preserve `scs-og-code/` as the author reference implementation.

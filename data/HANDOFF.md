@@ -5,10 +5,12 @@ executor. Update the **Current assignment** section on every handoff.
 
 ## Roles
 
-- **Data executor:** stores licensed/raw data, runs inspection and pipeline
-  commands, and returns metadata, logs, and aggregate outputs.
+- **Data executor:** stores licensed/raw data, runs the exact inspection and
+  preprocessing commands issued through Git, and returns metadata, logs, and
+  aggregate outputs. The executor does not author or patch preprocessing code.
 - **Code author:** writes the pipeline from contracts and synthetic fixtures,
-  reviews returned diagnostics, and issues the next exact command.
+  reviews returned diagnostics, fixes the code in the repository, and issues
+  the next exact command.
 
 Git is not a data-transfer mechanism. Never commit WRDS observations,
 firm-level samples, processed firm panels, credentials, query URLs containing

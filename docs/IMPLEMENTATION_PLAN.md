@@ -65,6 +65,11 @@ The Git commit is the unit of handoff.
 5. Code author reviews those artifacts, writes or fixes the next stage, and
    updates both handoff files.
 
+The split is author-versus-executor, not code-versus-preprocessing: the code
+author writes all preprocessing logic, while the executor runs it against the
+data that remain on the execution computer. The executor never makes an
+unreviewed local fix; failures return to the code author through the handoff.
+
 Every run must identify:
 
 - Git commit SHA;
@@ -271,7 +276,8 @@ Every stage must fail loudly on:
 ## Execution order
 
 1. Run the metadata-only inspection and commit the manifests.
-2. Freeze and test the included author benchmark.
+2. Run `code/matlab/drivers/run_author_smoke.m`, then freeze and test the
+   included author benchmark.
 3. Lock raw-data contracts and implement standardized ingestion.
 4. Implement and validate the 50 anomaly characteristics.
 5. Construct anomaly portfolios and match Appendix Table 1.
