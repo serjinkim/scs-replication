@@ -66,3 +66,14 @@ matlab -batch "addpath('code/matlab/drivers'); run_author_l1l2_benchmark('ff25_d
 Available patched cases cover FF25 and 50 anomalies in both raw-return and PC
 space. They correspond to the released inputs only; no WFR or interaction case
 is declared because those model-ready inputs are absent from the release.
+
+## MATLAB tests
+
+From the repository root, run the synthetic MATLAB tests with:
+
+```sh
+matlab -batch "results = runtests('code/matlab/tests'); assertSuccess(results)"
+```
+
+These tests do not need WRDS data. They cover new MATLAB logic such as the
+formation-date rank weights that are absent from the released author code.

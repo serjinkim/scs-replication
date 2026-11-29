@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "formation_frequency": "monthly",
+  "minimum_market_cap_share": 0.0001,
+  "market_cap_denominator": "aggregate positive market equity in the eligible common-stock universe at the formation date",
+  "ranking": {
+    "direction": "ascending",
+    "ties": "average_rank",
+    "scaled_rank": "rank / (n + 1)",
+    "center": "cross_sectional_mean",
+    "normalize": "divide by sum(abs(centered_scaled_rank))"
+  },
+  "missing_signal_weight": 0,
+  "expected_net_weight": 0,
+  "expected_gross_weight": 1,
+  "holding_period": {
+    "rebalance": "monthly",
+    "within_month": "daily buy-and-hold drift without rebalancing"
+  },
+  "post_construction": [
+    "orthogonalize returns to the CRSP value-weighted market using in-sample beta",
+    "rescale to the in-sample standard deviation of market excess returns"
+  ]
+}

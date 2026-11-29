@@ -102,6 +102,16 @@ class ReplicationConfigTest(unittest.TestCase):
             self.assertTrue(signal["timing"])
             self.assertTrue(signal["dependencies"])
 
+    def test_portfolio_construction_contract_is_exact(self):
+        path = REPOSITORY / "code" / "config" / "portfolio_construction.json"
+        config = json.loads(path.read_text(encoding="utf-8"))
+
+        self.assertEqual(config["minimum_market_cap_share"], 0.0001)
+        self.assertEqual(config["ranking"]["ties"], "average_rank")
+        self.assertEqual(config["ranking"]["scaled_rank"], "rank / (n + 1)")
+        self.assertEqual(config["expected_net_weight"], 0)
+        self.assertEqual(config["expected_gross_weight"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
