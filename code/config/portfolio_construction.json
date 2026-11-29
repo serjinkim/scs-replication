@@ -21,8 +21,9 @@
     "normalization_within_month": "none",
     "missing_return_for_nonzero_holding": "error"
   },
-  "post_construction": [
-    "orthogonalize returns to the CRSP value-weighted market using in-sample beta",
-    "rescale to the in-sample standard deviation of market excess returns"
-  ]
+  "post_construction": {
+    "managed_portfolios": "pass unscaled returns to the author estimator, which orthogonalizes them to the CRSP value-weighted market",
+    "volatility_rescaling": "none for characteristic-managed portfolios",
+    "separate_policy": "FF25 and withheld-sample MVE scaling are governed by code/config/estimation_preprocessing.json"
+  }
 }

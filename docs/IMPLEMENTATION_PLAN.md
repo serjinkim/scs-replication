@@ -212,8 +212,17 @@ At each monthly formation date:
 4. demean and divide by the sum of absolute deviations;
 5. replace remaining missing portfolio weights by zero;
 6. rebalance monthly and evolve holdings as a daily buy-and-hold strategy;
-7. orthogonalize portfolio returns to the CRSP value-weighted market;
-8. rescale to the in-sample standard deviation of market excess returns.
+7. pass characteristic-managed portfolio returns without volatility rescaling
+   to the author estimator, which orthogonalizes them to the CRSP
+   value-weighted market using full-sample betas for the main results.
+
+FF25 is different: after market orthogonalization, its returns are rescaled to
+the in-sample market standard deviation because FF25 weights are not maintained
+at constant leverage. In the withheld test, market betas are estimated only
+through 2004, and only the final OOS MVE return is scaled to OOS market
+volatility. These distinct policies are frozen in
+`code/config/estimation_preprocessing.json`; applying both an upstream
+transformation and the same author-estimator option is prohibited.
 
 Pass condition: every formation-date portfolio has zero net weight and unit
 gross weight before daily drift; the size screen and missing-weight rules are

@@ -121,6 +121,20 @@ class ReplicationConfigTest(unittest.TestCase):
         self.assertEqual(config["expected_counts"]["n_80"], 3400)
         self.assertEqual(config["cross_validation_folds"], 2)
 
+    def test_estimation_preprocessing_separates_managed_ff25_and_withheld(self):
+        path = REPOSITORY / "code" / "config" / "estimation_preprocessing.json"
+        config = json.loads(path.read_text(encoding="utf-8"))
+        managed = config["managed_characteristic_portfolios"]["author_parameters"]
+        ff25 = config["ff25_portfolios"]["author_parameters"]
+        withheld = config["withheld_2005_2017"]
+
+        self.assertTrue(managed["demarket_unconditionally"])
+        self.assertFalse(managed["devol_unconditionally"])
+        self.assertTrue(ff25["demarket_unconditionally"])
+        self.assertTrue(ff25["devol_unconditionally"])
+        self.assertTrue(withheld["freeze_market_betas_in_test"])
+        self.assertTrue(withheld["freeze_penalties_and_sdf_coefficients_in_test"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "managed_characteristic_portfolios": {
+    "market_orthogonalization": true,
+    "market_beta_estimation_sample": "full sample for main-paper full-sample results",
+    "volatility_rescaling_before_estimation": false,
+    "author_parameters": {
+      "demarket_unconditionally": true,
+      "devol_unconditionally": false
+    }
+  },
+  "ff25_portfolios": {
+    "market_orthogonalization": true,
+    "market_beta_estimation_sample": "full sample",
+    "volatility_rescaling_before_estimation": "each market-neutral portfolio to the in-sample standard deviation of market excess return",
+    "author_parameters": {
+      "demarket_unconditionally": true,
+      "devol_unconditionally": true
+    }
+  },
+  "withheld_2005_2017": {
+    "market_beta_estimation_sample": "through 2004 only",
+    "freeze_market_betas_in_test": true,
+    "freeze_penalties_and_sdf_coefficients_in_test": true,
+    "final_mve_scaling": "scale OOS MVE returns to the standard deviation of the market index return in the OOS period"
+  },
+  "guardrail": "Never market-orthogonalize or volatility-rescale rebuilt inputs before passing them to an author estimator that is configured to perform the same transformation."
+}
