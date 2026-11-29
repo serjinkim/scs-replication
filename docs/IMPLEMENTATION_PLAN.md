@@ -1,100 +1,282 @@
 # Replication implementation plan
 
-This project separates the authors' released estimation code from the new data
-engineering required to reproduce the full paper and extend it beyond 2017.
+## Objective and non-negotiable rules
 
-## Use substantially as released
+The project must reproduce the empirical results in the paper and Internet
+Appendix while respecting four constraints:
 
-The following files contain the core numerical routines and should be retained
-as the reference implementation. Changes should be limited to compatibility
-fixes, tests, and explicit input/output handling.
+1. The data executor keeps all licensed and large raw data on the execution
+   computer. Raw observations never enter Git.
+2. The code author develops from schemas, metadata, logs, and synthetic
+   fixtures and does not need a local copy of WRDS data.
+3. The authors' released MATLAB code under `scs-og-code/` is the numerical
+   reference. It is wrapped and tested rather than silently rewritten.
+4. MATLAB is the default for economic transformations, portfolio construction,
+   estimation, and output generation. Python is limited to infrastructure that
+   is absent from the released code, such as streaming compressed-file
+   inspection and manifest creation. Every exception must be documented.
 
-- `cross_validate.m`: contiguous-fold cross-validation logic.
-- `cvpartition_contiguous.m`: time-series fold construction.
-- `elasticnet_sdf_HJdist.m`: dual-penalty objective and coefficient path.
-- `l2est.m`: L2 estimator.
-- `larsen.m`, `cholinsert.m`, `choldelete.m`: elastic-net path solver.
-- `regcov.m`: regression covariance calculations.
-- `parse_config.m`, `check_params.m`: parameter handling.
-- `demarket.m`, `datenum2.m`: small transformation utilities.
-- `anomnames.m`, `anomdescr.m`, `characteristics_names_map.m`: labels and
-  characteristic descriptions, cross-checked against the Internet Appendix.
+The source-of-truth order is:
 
-## Reuse after repair or refactoring
+1. paper and Internet Appendix for definitions, timing, samples, and reported
+   outputs;
+2. authors' code for numerical implementation details;
+3. frozen authors' input files for a historical benchmark;
+4. current WRDS and Ken French files for reconstruction or extension.
 
-- `scs_main.m`: replace hard-coded paths and switches with a reproducible
-  configuration, support every data provider, add deterministic output paths,
-  and call the new data pipeline.
-- `SCS_L2est.m`: preserve the estimator but return and export all results used
-  in the paper and the withheld-sample tests.
-- `SCS_L1L2est.m`: correct the top-level function name, verify PC-rotation
-  propagation, and expose the full L1/L2 paths and selected model.
-- `load_ff25.m` and `load_ff_anomalies.m`: support current Ken French archive
-  layouts while preserving the frozen 2017 benchmark files.
-- `load_managed_portfolios.m`: retain the expected managed-return schema but
-  add strict schema, frequency, duplicate, coverage, and missingness checks.
+Conflicts are never resolved silently. They are recorded with the chosen rule,
+reason, and effect on results before implementation.
 
-## Build from scratch
+## Two separate replication tracks
 
-1. Local configuration and input validation
-   - Resolve a local `DATA_ROOT` without hard-coded user paths.
-   - Validate files, columns, row counts, dates, uniqueness, and checksums.
-   - Export non-confidential manifests for remote execution.
+### Track A - frozen historical benchmark
 
-2. WRDS ingestion
-   - Stream compressed CRSP CIZ daily and monthly files.
-   - Standardize CRSP security history and daily index returns.
-   - Load Compustat annual and quarterly fundamentals and apply research-format
-     filters.
-   - Apply date-valid CCM links.
-   - Load WRDS Financial Ratios and FINRA short interest.
+Run the authors' data and MATLAB routines as close to released form as
+possible. This establishes numerical reference outputs independent of the new
+WRDS pipeline.
 
-3. Stock-level characteristic panel
-   - Implement the 50 anomaly definitions and reporting lags in Internet
-     Appendix D.1.
-   - Select the exact 68 WFR ratios in Appendix D.2 and add return lags 1-12.
-   - Assign Fama-French 49 industries from historical SIC codes.
-   - Preserve point-in-time dates and prevent look-ahead bias.
+- FF25: daily, July 1926-December 2017.
+- 50 anomalies: daily, November 1973-December 2017.
+- WFR: daily, September 1964-December 2017.
+- Anomaly interactions: daily, February 1974-December 2017.
+- WFR interactions: daily, September 1968-December 2017.
+- Withheld test: estimate through December 2004 and test 2005-2017.
 
-4. Managed portfolios
-   - Apply cross-sectional ranks, divide ranks by `n + 1`, demean, and normalize
-     by the sum of absolute deviations.
-   - Replace missing characteristics with zero after normalization.
-   - Exclude stocks below 0.01% of aggregate market capitalization.
-   - Rebalance monthly and evolve weights as daily buy-and-hold positions.
-   - Orthogonalize against the CRSP value-weighted market and rescale to market
-     volatility.
+The released repository currently contains FF25 and 50-anomaly inputs, but not
+the WFR or interaction inputs. Track A therefore has two layers: reproduce the
+included cases first, then reconstruct the missing model-ready inputs.
 
-5. Nonlinear characteristics
-   - Build pairwise first-order interactions plus squares and cubes.
-   - Renormalize the products without reranking.
-   - Produce 1,375 anomaly and 3,400 WFR managed portfolios.
+### Track B - raw-data reconstruction and extension
 
-6. Paper outputs
-   - Reproduce the FF25 and 50-anomaly benchmark results from the released data.
-   - Add WFR and interaction figures and tables.
-   - Implement the pre-2005 estimation and 2005-2017 withheld-sample tests in
-     Table 4, including CAPM, FF6, characteristic-sparse, and PC-sparse
-     benchmarks.
-   - Export deterministic tables, figures, diagnostics, and run logs.
+Build the stock-level inputs from WRDS and public Ken French definitions. Keep
+this track separate because current CRSP CIZ data and revised Ken French files
+are a different data vintage. A modern-data result is not evidence that the
+2017 historical replication succeeded.
 
-7. Updated analysis
-   - Keep the authors' 2017 files frozen as the exact replication benchmark.
-   - Treat current CRSP CIZ and Ken French files as a separate data vintage.
-   - Extend the analysis through the latest mutually available month and report
-     the FIZ/CIZ break explicitly.
+## Collaboration protocol
 
-## Expected model-ready files
+The Git commit is the unit of handoff.
 
-The new pipeline will create private, rebuildable inputs under
-`data/processed/managed_portfolios/`, including:
+1. Code author pushes code, config, synthetic tests, and updated instructions.
+2. Executor pulls the named commit and records that commit SHA in the run log.
+3. Executor runs only the command listed in `code/HANDOFF.md`.
+4. Executor commits metadata-only manifests, validation summaries, aggregate
+   results, and logs. No raw or firm-level observations are committed.
+5. Code author reviews those artifacts, writes or fixes the next stage, and
+   updates both handoff files.
+
+Every run must identify:
+
+- Git commit SHA;
+- MATLAB, Python, and operating-system versions;
+- input manifest ID and file hashes when available;
+- configuration file;
+- start/end timestamps and exit status;
+- row counts and validation results at each pipeline boundary.
+
+The operational instructions live in:
+
+- `data/HANDOFF.md`: what files the executor must place and what metadata may
+  be returned;
+- `code/HANDOFF.md`: the exact command to run and the artifacts to hand back.
+
+## Repository architecture
 
 ```text
-managed_portfolios_anom_d_50_updated.csv
-managed_portfolios_wfr_d_80.csv
-managed_portfolios_anom_interactions_d_1375.csv
-managed_portfolios_wfr_interactions_d_3400.csv
+code/
+├── HANDOFF.md
+├── config/                         Committed data contracts and run configs
+├── matlab/
+│   ├── drivers/                    Thin reproducible entry points
+│   ├── ingestion/                  Raw-to-standardized tables
+│   ├── characteristics/            Appendix D definitions and timing
+│   ├── portfolios/                 Weights and daily buy-and-hold returns
+│   ├── estimation/                 Wrappers around scs-og-code
+│   └── validation/                 Gates and paper-output comparisons
+└── python/
+    └── inspect_raw_data.py         Metadata-only streaming inspection
+
+data/
+├── HANDOFF.md
+├── external/                       Local public downloads; ignored
+├── raw/                            Local licensed downloads; ignored
+├── interim/                        Rebuildable firm-level data; ignored
+├── processed/                      Model-ready returns; ignored
+└── manifests/                      Commit-safe metadata only
+
+scs-og-code/                        Frozen author reference implementation
+tests/fixtures/                     Small synthetic, non-proprietary fixtures
+results/                            Aggregate reproducible paper outputs
 ```
 
-These data products are not committed to Git. Only aggregate tables, figures,
-and non-confidential validation metadata may be published.
+Do not edit an author routine merely to make the new pipeline convenient.
+Prefer a wrapper under `code/matlab/`. If an author file must be repaired, keep
+the change minimal, add a regression test, and document the deviation.
+
+## Pipeline and acceptance gates
+
+### Gate 0 - freeze the author benchmark
+
+1. Inventory `scs-og-code/` and record checksums of the released files.
+2. Repair only blocking compatibility issues, including the top-level function
+   name mismatch in `SCS_L1L2est.m`, through a documented patch or wrapper.
+3. Run FF25 and the released 50-anomaly daily and monthly inputs.
+4. Save deterministic numerical outputs before altering the input loaders.
+
+Pass condition: fixed inputs and configuration reproduce identical dates,
+asset labels, selected penalties, coefficient paths, and tables across two
+consecutive runs, subject only to a predeclared floating-point tolerance.
+
+### Gate 1 - inspect and contract the raw data
+
+The executor runs `code/python/inspect_raw_data.py` directly on compressed
+files. The script must never copy observations into its output. It reports file
+paths, compression, exact headers, inferred types, date formats and coverage,
+missing-value codes, row/malformed-row counts, and optional file hashes.
+
+After inspection, create a versioned contract for each source containing:
+
+- exact path/glob and source vintage;
+- required and optional columns;
+- key and duplicate policy;
+- date columns and valid ranges;
+- units and scaling;
+- WRDS download filters;
+- allowed missing values and sentinel codes;
+- expected relation to other files.
+
+Pass condition: every required source has exactly one accepted file or an
+explicit partition set, all required columns exist, and the manifest contains
+no row-level licensed data.
+
+### Gate 2 - standardized security/fundamental panel
+
+Implement MATLAB ingestion in bounded chunks so the executor does not need to
+hold all raw and intermediate tables in memory at once.
+
+- CRSP daily and monthly securities, security history, and daily market index.
+- Compustat annual and quarterly fundamentals with research-format filters.
+- CCM link history using date-valid `LC`, `LU`, or `LS` links and primary flags
+  `P` or `C`.
+- WRDS Financial Ratios and FINRA short interest.
+- Fama-French 49-industry SIC definitions.
+
+Pass condition: security-date and company-report keys are unique under the
+declared policy; link coverage, unmatched counts, duplicates, and date coverage
+are reported; no look-ahead join is possible.
+
+### Gate 3 - Appendix D characteristic engine
+
+Implement the 50 anomaly characteristics exactly as defined in Appendix D.1.
+Annual signals use the paper's July-June timing convention. Monthly signals use
+the latest quarterly report lagged at least one month plus any additional
+signal-specific lag. Implement the 68 retained WFR ratios from Appendix D.2 and
+add monthly returns `t-1` through `t-12` to obtain 80 WFR characteristics.
+
+Industry signals use date-appropriate CRSP/Compustat SIC values mapped through
+the Fama-French 49-industry definitions. Missing signals remain missing until
+the portfolio-normalization step.
+
+Pass condition: each characteristic has a machine-readable formula/timing
+specification, coverage diagnostics, and hand-checked synthetic boundary cases.
+
+### Gate 4 - managed portfolio construction
+
+At each monthly formation date:
+
+1. exclude stocks below 0.01% of aggregate market capitalization;
+2. rank nonmissing values cross-sectionally with average ranks for ties;
+3. divide ranks by `n + 1`;
+4. demean and divide by the sum of absolute deviations;
+5. replace remaining missing portfolio weights by zero;
+6. rebalance monthly and evolve holdings as a daily buy-and-hold strategy;
+7. orthogonalize portfolio returns to the CRSP value-weighted market;
+8. rescale to the in-sample standard deviation of market excess returns.
+
+Pass condition: every formation-date portfolio has zero net weight and unit
+gross weight before daily drift; the size screen and missing-weight rules are
+audited; daily returns reconcile to holdings; market betas and volatility
+scaling satisfy predeclared tolerances.
+
+### Gate 5 - nonlinear characteristics
+
+Construct all pairwise first-order interactions plus squares and cubes. After
+interaction, renormalize but do not rerank.
+
+- 50 base anomalies -> 1,375 managed portfolios.
+- 80 base WFR characteristics -> 3,400 managed portfolios.
+- Use two-fold contiguous cross-validation for interaction models; use
+  three-fold contiguous cross-validation otherwise.
+
+Pass condition: names, counts, ordering, weights, and sample start dates match
+the specification exactly.
+
+### Gate 6 - estimation and paper outputs
+
+Reuse substantially as released:
+
+- `cross_validate.m`, `cvpartition_contiguous.m`;
+- `elasticnet_sdf_HJdist.m`, `l2est.m`;
+- `larsen.m`, `cholinsert.m`, `choldelete.m`;
+- `regcov.m`, `demarket.m` and parameter helpers.
+
+Refactor only through tested wrappers:
+
+- `scs_main.m` into deterministic drivers;
+- `SCS_L2est.m` and `SCS_L1L2est.m` to return and export all results;
+- loaders to accept frozen and reconstructed data contracts.
+
+The required output matrix is:
+
+| Source | Required outputs |
+| --- | --- |
+| Main paper | Figures 1-8 and Tables 1-4 |
+| Internet Appendix | Figures 1-5 and Tables 1-3 |
+
+Each output receives a status: exact author-code reproduction, rebuilt-data
+replication, or current-vintage extension. These statuses may not be mixed in a
+single table without explicit labels.
+
+### Gate 7 - withheld-sample tests
+
+Estimate market betas, penalties, and SDF coefficients using data through 2004.
+Freeze them, construct MVE returns in 2005-2017, and reproduce Table 4 against
+CAPM, FF6, a five-factor characteristic-sparse model, and an at-most-five-PC
+model.
+
+Pass condition: no post-2004 observation influences selection or estimation,
+and all four benchmark regressions are generated from frozen pre-2005 choices.
+
+## Validation policy
+
+Before comparing results, create `code/config/tolerances.json`. Exact schema,
+dates, labels, counts, and combinatorial portfolio totals require exact matches.
+Floating-point identities and author-code regressions use tight numerical
+tolerances. Published tables are rounded, so rebuilt-data results are compared
+both to unrounded frozen-code outputs where available and to the printed
+precision. Tolerances are never relaxed after inspecting a failed result
+without a documented methodological reason.
+
+Every stage must fail loudly on:
+
+- missing or renamed required columns;
+- duplicate declared keys;
+- unexpected date gaps or reversed coverage;
+- unit changes, including percentages versus decimals;
+- look-ahead joins;
+- changes in portfolio counts or ordering;
+- non-finite estimator inputs;
+- any attempt to write raw observations into a tracked path.
+
+## Execution order
+
+1. Run the metadata-only inspection and commit the manifests.
+2. Freeze and test the included author benchmark.
+3. Lock raw-data contracts and implement standardized ingestion.
+4. Implement and validate the 50 anomaly characteristics.
+5. Construct anomaly portfolios and match Appendix Table 1.
+6. Implement WFR and match Appendix Table 2.
+7. Implement interactions and Appendix Table 3.
+8. Reproduce main-paper Figures 1-8 and Tables 1-3.
+9. Run the strictly withheld Table 4 test.
+10. Only after historical acceptance, run the current-vintage extension.

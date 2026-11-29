@@ -11,6 +11,10 @@
 slprj/
 codegen/
 
+# Python generated files
+__pycache__/
+*.py[cod]
+
 # Licensed and downloaded research data
 /data/raw/**
 !/data/raw/**/

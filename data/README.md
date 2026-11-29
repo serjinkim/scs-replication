@@ -1,5 +1,8 @@
 # Data layout
 
+The current executor instructions and commit-safe metadata rules are in
+[`HANDOFF.md`](HANDOFF.md).
+
 Downloaded and licensed data must remain local and must not be committed to
 this public repository.
 
