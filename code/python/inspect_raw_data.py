@@ -4,7 +4,8 @@
 The program streams CSV-like files, including gzip and zip archives, and emits
 metadata only. It never writes input observations or sample values to the
 manifest. Schema mode samples each table; full mode streams the first detected
-table to obtain complete counts and date coverage.
+table to obtain complete counts and date coverage. Each manifest has a stable
+inventory ID, and each delimited table has an exact header fingerprint.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import io
 import json
 import platform
 import re
+import subprocess
 import sys
 import zipfile
 from contextlib import contextmanager
@@ -51,6 +53,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--mode", choices=("schema", "full"), default="schema")
     parser.add_argument("--sample-rows", type=int, default=10_000)
     parser.add_argument("--hash", action="store_true", dest="compute_hash")
+    parser.add_argument(
+        "--require-clean",
+        action="store_true",
+        help="Refuse to run when tracked Git files have uncommitted changes.",
+    )
     args = parser.parse_args()
     if args.sample_rows <= 0:
         parser.error("--sample-rows must be positive")
@@ -113,6 +120,32 @@ def file_sha256(path: Path) -> str:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def canonical_sha256(value: object) -> str:
+    encoded = json.dumps(
+        value, ensure_ascii=False, separators=(",", ":"), sort_keys=True
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def git_state() -> tuple[str | None, bool | None]:
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        status = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=no"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None, None
+    return commit, not bool(status.strip())
 
 
 def compression_name(source: Source) -> str:
@@ -302,6 +335,9 @@ def inspect_source(source: Source, mode: str, sample_rows: int, compute_hash: bo
         "compression": compression_name(source),
         "delimiter": {"\t": "tab", ",": "comma", "|": "pipe", ";": "semicolon"}.get(delimiter, delimiter),
         "header_parsed_row": header_index + 1,
+        "schema_sha256": canonical_sha256(
+            {"delimiter": delimiter, "columns": header}
+        ),
         "column_count": len(header),
         "rows_scanned": rows_scanned,
         "row_count_is_complete": mode == "full",
@@ -337,6 +373,7 @@ def inspect_unstructured_text(
         "compression": compression_name(source),
         "delimiter": None,
         "header_parsed_row": None,
+        "schema_sha256": None,
         "column_count": 0,
         "rows_scanned": lines_scanned,
         "row_count_is_complete": mode == "full",
@@ -357,6 +394,9 @@ def write_markdown(path: Path, manifest: dict) -> None:
         "# Raw data inventory",
         "",
         f"- Generated: `{manifest['generated_at_utc']}`",
+        f"- Inventory ID: `{manifest['inventory_id']}`",
+        f"- Git commit: `{manifest['git_commit']}`",
+        f"- Tracked worktree clean: `{manifest['git_tracked_worktree_clean']}`",
         f"- Mode: `{manifest['mode']}`",
         f"- Files/tables inspected: `{len(manifest['datasets'])}`",
         "",
@@ -377,6 +417,7 @@ def write_markdown(path: Path, manifest: dict) -> None:
                 f"- Delimiter: `{dataset['delimiter']}`",
                 f"- Size: `{dataset['file_size_bytes']}` bytes",
                 f"- Header parsed row: `{dataset['header_parsed_row']}`",
+                f"- Schema SHA-256: `{dataset['schema_sha256']}`",
                 f"- Rows scanned: `{dataset['rows_scanned']}`",
                 f"- Complete count: `{dataset['row_count_is_complete']}`",
                 f"- Malformed rows before stop: `{dataset['malformed_rows_before_stop']}`",
@@ -409,6 +450,14 @@ def write_markdown(path: Path, manifest: dict) -> None:
 
 def main() -> int:
     args = parse_args()
+    commit, tracked_clean = git_state()
+    if args.require_clean and tracked_clean is not True:
+        print(
+            "Refusing inspection: tracked Git files are dirty or Git state is "
+            "unavailable.",
+            file=sys.stderr,
+        )
+        return 2
     sources, discovery_errors = discover_sources(args.roots)
     datasets = []
     inspection_errors = []
@@ -441,11 +490,35 @@ def main() -> int:
         "hashes_computed": args.compute_hash,
         "python_version": platform.python_version(),
         "platform": platform.platform(),
+        "git_commit": commit,
+        "git_tracked_worktree_clean": tracked_clean,
         "roots": [root.as_posix() for root in args.roots],
         "discovery_errors": discovery_errors,
         "inspection_errors": inspection_errors,
         "datasets": datasets,
+        "privacy": {
+            "contains_input_observations": False,
+            "contains_sample_values": False,
+            "allowed_content": "structural metadata only",
+        },
     }
+    identity_payload = {
+        key: manifest[key]
+        for key in (
+            "manifest_version",
+            "mode",
+            "sample_rows",
+            "hashes_computed",
+            "git_commit",
+            "git_tracked_worktree_clean",
+            "roots",
+            "discovery_errors",
+            "inspection_errors",
+            "datasets",
+            "privacy",
+        )
+    }
+    manifest["inventory_id"] = canonical_sha256(identity_payload)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if args.markdown:

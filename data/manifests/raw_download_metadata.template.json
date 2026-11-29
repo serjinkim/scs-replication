@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "git_commit": "FILL_40_CHARACTER_COMMIT_SHA",
+  "sources": [
+    {
+      "id": "compustat_annual",
+      "provider": "WRDS / Compustat North America",
+      "provider_dataset": "FILL_LIBRARY_AND_TABLE_NAME",
+      "retrieval_date": "FILL_YYYY-MM-DD",
+      "source_vintage": "FILL_RELEASE_OR_CURRENT_AS_OF_DATE",
+      "local_files": ["data/raw/wrds/compustat/annual/FILL_FILENAME.csv.gz"],
+      "requested_coverage": {"start": "all available", "end": "download date"},
+      "query_filters": {
+        "consol": ["C"],
+        "indfmt": ["INDL"],
+        "datafmt": ["STD"],
+        "company_status": ["active", "inactive"],
+        "currency_selection": "FILL_EXACT_SELECTION"
+      },
+      "export_format": "CSV + gzip",
+      "notes": "FILL_ANY_ADDITIONAL_WRDS_OPTIONS_OR_NONE"
+    },
+    {
+      "id": "compustat_quarterly",
+      "provider": "WRDS / Compustat North America",
+      "provider_dataset": "FILL_LIBRARY_AND_TABLE_NAME",
+      "retrieval_date": "FILL_YYYY-MM-DD",
+      "source_vintage": "FILL_RELEASE_OR_CURRENT_AS_OF_DATE",
+      "local_files": ["data/raw/wrds/compustat/quarterly/FILL_FILENAME.csv.gz"],
+      "requested_coverage": {"start": "all available", "end": "download date"},
+      "query_filters": {
+        "consol": ["C"],
+        "indfmt": ["INDL"],
+        "datafmt": ["STD"],
+        "quarter_type": ["fiscal"],
+        "company_status": ["active", "inactive"],
+        "currency_selection": "FILL_EXACT_SELECTION"
+      },
+      "export_format": "CSV + gzip",
+      "notes": "FILL_ANY_ADDITIONAL_WRDS_OPTIONS_OR_NONE"
+    },
+    {
+      "id": "ccm_link_history",
+      "provider": "WRDS / CRSP-Compustat Merged",
+      "provider_dataset": "FILL_LIBRARY_AND_TABLE_NAME",
+      "retrieval_date": "FILL_YYYY-MM-DD",
+      "source_vintage": "FILL_RELEASE_OR_CURRENT_AS_OF_DATE",
+      "local_files": ["data/raw/wrds/ccm/FILL_FILENAME.csv.gz"],
+      "requested_coverage": {"start": "all available", "end": "all available"},
+      "query_filters": {"company_scope": "all", "date_scope": "all"},
+      "export_format": "CSV + gzip",
+      "notes": "Link types and primary flags are filtered in preprocessing, not at download."
+    },
+    {
+      "id": "crsp_daily",
+      "provider": "WRDS / CRSP U.S. Stock Database",
+      "provider_dataset": "FILL_LIBRARY_AND_TABLE_NAME",
+      "retrieval_date": "FILL_YYYY-MM-DD",
+      "source_vintage": "FILL_CIZ_RELEASE_OR_CURRENT_AS_OF_DATE",
+      "local_files": ["data/raw/wrds/crsp/daily/FILL_FILENAME.csv.gz"],
+      "requested_coverage": {"start": "FILL_START_DATE", "end": "FILL_END_DATE"},
+      "query_filters": {"security_scope": "FILL_EXACT_SELECTION"},
+      "export_format": "CSV + gzip",
+      "notes": "FILL_PARTITIONING_AND_OTHER_OPTIONS_OR_NONE"
+    },
+    {
+      "id": "crsp_monthly",
+      "provider": "WRDS / CRSP U.S. Stock Database",
+      "provider_dataset": "FILL_LIBRARY_AND_TABLE_NAME",
+      "retrieval_date": "FILL_YYYY-MM-DD",
+      "source_vintage": "FILL_CIZ_RELEASE_OR_CURRENT_AS_OF_DATE",
+      "local_files": ["data/raw/wrds/crsp/monthly/FILL_FILENAME.csv.gz"],
+      "requested_coverage": {"start": "FILL_START_DATE", "end": "FILL_END_DATE"},
+      "query_filters": {"security_scope": "FILL_EXACT_SELECTION"},
+      "export_format": "CSV + gzip",
+      "notes": "FILL_PARTITIONING_AND_OTHER_OPTIONS_OR_NONE"
+    },
+    {
+      "id": "crsp_indexes",
+      "provider": "WRDS / CRSP U.S. Indexes",
+      "provider_dataset": "FILL_LIBRARY_AND_TABLE_NAME",
+      "retrieval_date": "FILL_YYYY-MM-DD",
+      "source_vintage": "FILL_CIZ_RELEASE_OR_CURRENT_AS_OF_DATE",
+      "local_files": ["data/raw/wrds/crsp/indexes/FILL_FILENAME.csv.gz"],
+      "requested_coverage": {"start": "FILL_START_DATE", "end": "FILL_END_DATE"},
+      "query_filters": {"index_scope": "FILL_EXACT_SELECTION"},
+      "export_format": "CSV + gzip",
+      "notes": "FILL_OPTIONS_OR_NONE"
+    },
+    {
+      "id": "crsp_security_info",
+      "provider": "WRDS / CRSP U.S. Stock Database",
+      "provider_dataset": "FILL_LIBRARY_AND_TABLE_NAME",
+      "retrieval_date": "FILL_YYYY-MM-DD",
+      "source_vintage": "FILL_CIZ_RELEASE_OR_CURRENT_AS_OF_DATE",
+      "local_files": ["data/raw/wrds/crsp/security_info/FILL_FILENAME.csv.gz"],
+      "requested_coverage": {"start": "all available", "end": "download date"},
+      "query_filters": {"security_scope": "FILL_EXACT_SELECTION"},
+      "export_format": "CSV + gzip",
+      "notes": "FILL_OPTIONS_OR_NONE"
+    },
+    {
+      "id": "financial_ratios",
+      "provider": "WRDS Financial Ratios",
+      "provider_dataset": "FILL_LIBRARY_AND_TABLE_NAME",
+      "retrieval_date": "FILL_YYYY-MM-DD",
+      "source_vintage": "FILL_RELEASE_OR_CURRENT_AS_OF_DATE",
+      "local_files": ["data/raw/wrds/financial_ratios/FILL_FILENAME.csv.gz"],
+      "requested_coverage": {"start": "FILL_START_DATE", "end": "FILL_END_DATE"},
+      "query_filters": {"company_scope": "FILL_EXACT_SELECTION"},
+      "export_format": "CSV + gzip",
+      "notes": "FILL_OPTIONS_OR_NONE"
+    },
+    {
+      "id": "short_interest",
+      "provider": "WRDS / FILL_SHORT_INTEREST_PROVIDER",
+      "provider_dataset": "FILL_LIBRARY_AND_TABLE_NAME",
+      "retrieval_date": "FILL_YYYY-MM-DD",
+      "source_vintage": "FILL_RELEASE_OR_CURRENT_AS_OF_DATE",
+      "local_files": ["data/raw/wrds/short_interest/FILL_FILENAME.csv.gz"],
+      "requested_coverage": {"start": "FILL_START_DATE", "end": "FILL_END_DATE"},
+      "query_filters": {"security_scope": "FILL_EXACT_SELECTION"},
+      "export_format": "CSV + gzip",
+      "notes": "FILL_OPTIONS_OR_NONE"
+    },
+    {
+      "id": "ken_french",
+      "provider": "Kenneth R. French Data Library",
+      "provider_dataset": "FILL_EXACT_ARCHIVE_LIST_OR_DATASET_DESCRIPTION",
+      "retrieval_date": "FILL_YYYY-MM-DD",
+      "source_vintage": "current as of retrieval date",
+      "local_files": ["data/external/ken_french/FILL_ARCHIVE_NAME.zip"],
+      "requested_coverage": {"start": "all available", "end": "download date"},
+      "query_filters": {},
+      "export_format": "original ZIP archives",
+      "notes": "FILL_OPTIONS_OR_NONE"
+    }
+  ]
+}

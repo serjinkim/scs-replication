@@ -70,6 +70,33 @@ class RawContractValidationTest(unittest.TestCase):
         self.assertTrue(result["structural_pass"])
         self.assertFalse(result["ready_for_ingestion"])
 
+    def test_manifest_without_privacy_declaration_cannot_pass(self):
+        contracts = {
+            "schema_version": 1,
+            "sources": [
+                {
+                    "id": "ccm",
+                    "contract_state": "strict",
+                    "path_prefix": "data/raw/wrds/ccm/",
+                    "allow_multiple": False,
+                    "required_columns": ["gvkey"],
+                }
+            ],
+        }
+        manifest = {
+            "manifest_version": 1,
+            "inventory_id": "a" * 64,
+            "datasets": [dataset("data/raw/wrds/ccm/link.csv", ["gvkey"])],
+            "discovery_errors": [],
+            "inspection_errors": [],
+        }
+
+        result = MODULE.validate(manifest, contracts)
+
+        self.assertFalse(result["privacy_pass"])
+        self.assertFalse(result["structural_pass"])
+        self.assertFalse(result["ready_for_ingestion"])
+
 
 if __name__ == "__main__":
     unittest.main()

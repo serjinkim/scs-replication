@@ -51,6 +51,9 @@ class InspectRawDataTest(unittest.TestCase):
             self.assertEqual(completed.returncode, 0, completed.stderr)
             manifest = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(len(manifest["datasets"]), 3)
+            self.assertRegex(manifest["inventory_id"], r"^[0-9a-f]{64}$")
+            self.assertFalse(manifest["privacy"]["contains_input_observations"])
+            self.assertFalse(manifest["privacy"]["contains_sample_values"])
 
             tables = [item for item in manifest["datasets"] if item["format"] == "delimited_table"]
             self.assertEqual(len(tables), 2)
@@ -59,6 +62,8 @@ class InspectRawDataTest(unittest.TestCase):
                 ["gvkey", "linkdt", "lpermno", "ret"],
             )
             self.assertEqual(tables[0]["columns"][1]["date_formats"], ["%Y-%m-%d"])
+            self.assertRegex(tables[0]["schema_sha256"], r"^[0-9a-f]{64}$")
+            self.assertEqual(tables[0]["schema_sha256"], tables[1]["schema_sha256"])
 
             text_files = [item for item in manifest["datasets"] if item["format"] == "unstructured_text"]
             self.assertEqual(len(text_files), 1)
@@ -66,6 +71,29 @@ class InspectRawDataTest(unittest.TestCase):
             serialized = output.read_text(encoding="utf-8")
             self.assertNotIn("Agriculture", serialized)
             self.assertNotIn("001004", serialized)
+
+            second_output = temp / "inventory_second.json"
+            second = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--roots",
+                    str(temp),
+                    "--output",
+                    str(second_output),
+                    "--mode",
+                    "schema",
+                    "--sample-rows",
+                    "100",
+                ],
+                cwd=REPO_ROOT,
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(second.returncode, 0, second.stderr)
+            second_manifest = json.loads(second_output.read_text(encoding="utf-8"))
+            self.assertEqual(manifest["inventory_id"], second_manifest["inventory_id"])
 
     def test_author_release_inventory_is_deterministic(self):
         with tempfile.TemporaryDirectory() as temp_name:

@@ -60,8 +60,11 @@ The Git commit is the unit of handoff.
 1. Code author pushes code, config, synthetic tests, and updated instructions.
 2. Executor pulls the named commit and records that commit SHA in the run log.
 3. Executor runs only the command listed in `code/HANDOFF.md`.
-4. Executor commits metadata-only manifests, validation summaries, aggregate
-   results, and logs. No raw or firm-level observations are committed.
+4. Executor works on a dedicated handoff branch and commits metadata-only
+   manifests, validation summaries, aggregate results, and logs. No raw or
+   firm-level observations are committed. The code author reviews or
+   cherry-picks the returned commit; the executor does not push directly to
+   `main`.
 5. Code author reviews those artifacts, writes or fixes the next stage, and
    updates both handoff files.
 
@@ -87,6 +90,28 @@ The operational instructions live in:
 
 Known defects or missing outputs in the release are tracked in
 `docs/KNOWN_DEVIATIONS.md`. They are not silently normalized into the new code.
+
+### Remote execution matrix
+
+Only one row is active in `code/HANDOFF.md` at a time. Stages 0A and 0B are
+independent, but Stage 1 and later cannot start until their preceding evidence
+has been reviewed and committed.
+
+| Stage | Code author produces | Data executor runs/returns | Acceptance evidence |
+| --- | --- | --- | --- |
+| 0A Raw inspection | Metadata-only inspector, provenance template | Inspector and provenance validator on local downloads | Inventory ID, header fingerprints, exact download metadata, no row values |
+| 0B Author baseline | Frozen checksums, MATLAB wrappers, tolerances | Bundled author-data smoke and repeatability runs | Input hashes, environment, identical repeated numerical outputs |
+| 1 Contracts | Reviewed source contracts | Contract validator only | Exact columns/files/filters/vintage; every source marked strict |
+| 2 Standard panel | MATLAB chunked ingestion and synthetic tests | Ingestion on licensed files | Key uniqueness, link/date coverage, missingness and no-look-ahead diagnostics |
+| 3 Characteristics | MATLAB formulas from Appendix D and boundary fixtures | Signal construction | Ordered 50 anomaly and 80 WFR coverage/identity checks |
+| 4 Portfolios | MATLAB rank, holdings, scaling and reconciliation code | Daily portfolio construction | Appendix Tables 1-2 and weight/holdings invariants |
+| 5 Interactions | MATLAB nonlinear expansion and count tests | 1,375/3,400 portfolio construction | Exact names/counts/order and Appendix Table 3 |
+| 6 Estimation | Thin wrappers around released estimators | Frozen cases, then rebuilt-data cases | Main Figures 1-8, Tables 1-3, Appendix Figures 1-5 |
+| 7 Withheld test | Pre-2005 freeze and regression driver | Strict 2005-2017 evaluation | Main Table 4 with proof that test data never enter fitting |
+
+At each row, the executor returns only the artifacts named in the current
+handoff. A failure report is itself a valid handoff result; a local hot-fix is
+not.
 
 ## Repository architecture
 
@@ -160,7 +185,17 @@ checked against the paper's two-decimal rounding intervals.
 The executor runs `code/python/inspect_raw_data.py` directly on compressed
 files. The script must never copy observations into its output. It reports file
 paths, compression, exact headers, inferred types, date formats and coverage,
-missing-value codes, row/malformed-row counts, and optional file hashes.
+missing-value codes, row/malformed-row counts, a stable inventory ID, per-table
+header fingerprints, the exact Git commit/clean-state, and optional file
+hashes. Issued handoffs use `--require-clean`, so an executor cannot
+accidentally inspect data with an unreviewed local code patch.
+
+File contents cannot reveal the WRDS library/table name, chosen query filters,
+or download vintage reliably. The executor therefore also fills
+`data/manifests/raw_download_metadata.json` from the tracked template.
+`code/python/validate_download_metadata.py` rejects placeholders and possible
+secrets, requires every contract source, and reconciles every declared local
+file to the inventory before the metadata can be accepted.
 
 After inspection, create a versioned contract for each source containing:
 
@@ -181,7 +216,8 @@ structural checks pass.
 
 Pass condition: every required source has exactly one accepted file or an
 explicit partition set, all required columns exist, and the manifest contains
-no row-level licensed data.
+no row-level licensed data. Download provenance validation must also pass, with
+every inventoried file assigned to exactly one declared source.
 
 ### Gate 2 - standardized security/fundamental panel
 

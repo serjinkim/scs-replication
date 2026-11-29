@@ -83,9 +83,15 @@ def validate(manifest: dict, contracts: dict) -> dict:
         validate_contract(contract, manifest.get("datasets", []))
         for contract in contracts["sources"]
     ]
+    privacy = manifest.get("privacy", {})
+    privacy_pass = (
+        privacy.get("contains_input_observations") is False
+        and privacy.get("contains_sample_values") is False
+    )
     structural_pass = (
         not manifest.get("discovery_errors")
         and not manifest.get("inspection_errors")
+        and privacy_pass
         and all(source["structural_pass"] for source in source_reports)
     )
     pending = [
@@ -96,6 +102,7 @@ def validate(manifest: dict, contracts: dict) -> dict:
     return {
         "validation_version": 1,
         "manifest_version": manifest.get("manifest_version"),
+        "inventory_id": manifest.get("inventory_id"),
         "contract_schema_version": contracts.get("schema_version"),
         "manifest_mode": manifest.get("mode"),
         "structural_pass": structural_pass,
@@ -103,6 +110,8 @@ def validate(manifest: dict, contracts: dict) -> dict:
         "pending_contract_review": pending,
         "manifest_discovery_errors": manifest.get("discovery_errors", []),
         "manifest_inspection_errors": manifest.get("inspection_errors", []),
+        "privacy_declaration": privacy,
+        "privacy_pass": privacy_pass,
         "sources": source_reports,
     }
 
@@ -111,6 +120,8 @@ def write_markdown(path: Path, result: dict) -> None:
     lines = [
         "# Raw contract validation",
         "",
+        f"- Inventory ID: `{result['inventory_id']}`",
+        f"- Privacy declaration pass: `{result['privacy_pass']}`",
         f"- Structural pass: `{result['structural_pass']}`",
         f"- Ready for ingestion: `{result['ready_for_ingestion']}`",
         f"- Pending contract review: `{', '.join(result['pending_contract_review'])}`",

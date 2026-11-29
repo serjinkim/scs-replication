@@ -59,9 +59,12 @@ the failing column, error class, and non-sensitive structural information.
 
 ## Current assignment - Phase 0 inspection
 
-1. Pull the commit named by the code author.
-2. Confirm all expected downloads are in the folders above.
-3. From the repository root, run:
+1. Pull the commit named by the code author and create a dedicated executor
+   branch. Do not push directly to `main`.
+2. Record `git rev-parse HEAD`; confirm `git status --porcelain` contains no
+   tracked code changes.
+3. Confirm all expected downloads are in the folders above.
+4. From the repository root, run:
 
 ```sh
 python3 code/python/inspect_raw_data.py \
@@ -69,12 +72,47 @@ python3 code/python/inspect_raw_data.py \
   --output data/manifests/raw_inventory.json \
   --markdown data/manifests/raw_inventory.md \
   --mode schema \
-  --sample-rows 10000
+  --sample-rows 10000 \
+  --require-clean
 ```
 
-4. Review both manifest files to confirm that they contain metadata only.
-5. Commit the two manifests and update the completion block below.
-6. Do not run preprocessing until `code/HANDOFF.md` assigns it.
+5. Review both inventory files to confirm that they contain metadata only.
+   The JSON must declare `contains_input_observations: false` and
+   `contains_sample_values: false` and must have a 64-character
+   `inventory_id`.
+6. Copy the provenance template and replace every `FILL_*` value. Use exact
+   WRDS library/table names, retrieval date, data vintage, local filenames,
+   requested coverage, query filters, and export format. Never paste a query
+   URL, password, cookie, session identifier, or access token.
+
+```sh
+cp data/manifests/raw_download_metadata.template.json \
+  data/manifests/raw_download_metadata.json
+```
+
+7. Validate that every downloaded file is assigned to exactly one source and
+   is present in the inventory:
+
+```sh
+python3 code/python/validate_download_metadata.py \
+  --metadata data/manifests/raw_download_metadata.json \
+  --inventory data/manifests/raw_inventory.json \
+  --output data/manifests/raw_download_metadata_validation.json
+```
+
+8. Stage only the four files below, inspect the staged filename list, and
+   commit them on the executor branch:
+
+```text
+data/manifests/raw_inventory.json
+data/manifests/raw_inventory.md
+data/manifests/raw_download_metadata.json
+data/manifests/raw_download_metadata_validation.json
+```
+
+Never use `git add -A` for a data handoff. Return the executor commit SHA to
+the code author for review/cherry-pick. Do not run preprocessing until
+`code/HANDOFF.md` assigns it.
 
 For an accepted schema manifest, the code author may later request a full
 count/hash pass:
@@ -85,7 +123,8 @@ python3 code/python/inspect_raw_data.py \
   --output data/manifests/raw_inventory_full.json \
   --markdown data/manifests/raw_inventory_full.md \
   --mode full \
-  --hash
+  --hash \
+  --require-clean
 ```
 
 The full pass can be slow because it streams every compressed row.
@@ -113,10 +152,13 @@ Fill this in when returning work:
 
 ```text
 Git commit executed:
+Executor branch and returned commit:
+Inventory ID:
 Operating system:
 Python version:
 MATLAB version and toolboxes:
 Manifest files committed:
+Download metadata validation pass:
 Command exit code:
 Files with inspection errors:
 Files missing from the expected layout:
