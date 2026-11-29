@@ -1,0 +1,61 @@
+# Known author-code deviations and blockers
+
+This register prevents silent fixes to the released implementation. Each item
+must be resolved through a minimal, reviewable compatibility layer and a
+regression test. The files under `scs-og-code/` remain frozen.
+
+## KD-001 - L1/L2 entry-point name mismatch
+
+- **Evidence:** `scs-og-code/SCS_L1L2est.m` declares its top-level function as
+  `SCS_L2est`, although `scs_main.m` calls `SCS_L1L2est`.
+- **Risk:** behavior can depend on MATLAB release and warning settings, and the
+  intended L1/L2 routine is ambiguous to static tooling.
+- **Resolution:** pending. Generate or maintain a one-line patched execution
+  copy outside `scs-og-code/`; verify its remaining bytes against the frozen
+  source before execution.
+
+## KD-002 - L1 results are not returned
+
+- **Evidence:** `SCS_L1L2est.m` assigns `estimates = p` immediately after the
+  L2 stage. It then computes the L1/L2 grid and adds `R2oos_L1L2` and bias
+  fields to `p`, but never assigns the updated `p` to `estimates` before
+  returning. The selected L1/L2 grid coordinates and coefficient objects are
+  also not placed in the returned structure.
+- **Risk:** `scs_main.m` cannot programmatically preserve the L1/L2 estimates
+  needed for an auditable replication.
+- **Resolution:** pending. Add output-only instrumentation to the patched
+  execution copy, without changing the estimator or cross-validation calls.
+
+## KD-003 - L1/L2 always creates a figure
+
+- **Evidence:** the L1/L2 contour routine is called unconditionally, even when
+  all three `plot_*` options are false.
+- **Risk:** headless execution can fail, and numerical validation is coupled to
+  graphics availability.
+- **Resolution:** pending. Suppress or redirect the figure only in the
+  compatibility layer; numerical arrays must remain unchanged.
+
+## KD-004 - released inputs do not cover all paper cases
+
+- **Evidence:** the release includes model-ready FF25 and 50-anomaly files. It
+  does not include WFR, anomaly-interaction, or WFR-interaction model-ready
+  files. The released anomaly file has only the 50 base portfolio columns.
+- **Risk:** running `scs_main.m` alone cannot reproduce the full paper and
+  Internet Appendix.
+- **Resolution:** reconstruct the missing inputs from the raw-data pipeline and
+  keep them distinct from the frozen author-input benchmark.
+
+## KD-005 - main script does not persist a reproducible result bundle
+
+- **Evidence:** `scs_main.m` leaves `p` in the workspace and displays plots and
+  tables, but does not write a versioned result with input hashes, environment,
+  parameters, or run status.
+- **Risk:** screenshots or copied console output are not an auditable benchmark.
+- **Resolution:** the repository drivers write metadata and aggregate numerical
+  results while calling the released estimator unchanged.
+
+## Acceptance rule
+
+A compatibility patch is accepted only if its source hash, exact textual
+changes, MATLAB release, and regression output are recorded. A patched result
+must never be labeled an unmodified-author-code result.

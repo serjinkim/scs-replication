@@ -85,6 +85,9 @@ The operational instructions live in:
   be returned;
 - `code/HANDOFF.md`: the exact command to run and the artifacts to hand back.
 
+Known defects or missing outputs in the release are tracked in
+`docs/KNOWN_DEVIATIONS.md`. They are not silently normalized into the new code.
+
 ## Repository architecture
 
 ```text
@@ -277,7 +280,8 @@ Every stage must fail loudly on:
 
 1. Run the metadata-only inspection and commit the manifests.
 2. Run `code/matlab/drivers/run_author_smoke.m`, then freeze and test the
-   included author benchmark.
+   included author benchmark using the committed case configuration and
+   tolerances.
 3. Lock raw-data contracts and implement standardized ingestion.
 4. Implement and validate the 50 anomaly characteristics.
 5. Construct anomaly portfolios and match Appendix Table 1.

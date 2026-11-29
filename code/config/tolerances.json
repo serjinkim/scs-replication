@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exact": [
+    "dates",
+    "row_counts",
+    "asset_counts",
+    "labels",
+    "selected_grid_index",
+    "portfolio_counts",
+    "column_order"
+  ],
+  "author_benchmark_repeatability": {
+    "absolute": 1e-12,
+    "relative": 1e-10
+  },
+  "cross_machine_numeric": {
+    "absolute": 1e-10,
+    "relative": 1e-8
+  },
+  "published_rounded_values": {
+    "rule": "half_unit_in_last_reported_decimal_plus_cross_machine_tolerance"
+  },
+  "policy": "Do not relax a tolerance after observing a failure without a documented methodological reason and a new config version."
+}

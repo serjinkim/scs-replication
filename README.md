@@ -11,5 +11,6 @@ synthetic fixtures, while a separate data executor keeps licensed WRDS data
 local and runs the pipeline. Start with:
 
 - [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md)
+- [`docs/KNOWN_DEVIATIONS.md`](docs/KNOWN_DEVIATIONS.md)
 - [`data/HANDOFF.md`](data/HANDOFF.md)
 - [`code/HANDOFF.md`](code/HANDOFF.md)

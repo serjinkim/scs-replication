@@ -24,3 +24,22 @@ data/manifests/author_matlab_smoke.json
 The script has been statically reviewed but cannot be executed on the code
 author's computer because MATLAB is not installed there. The executor must
 return the exact error report rather than patching it locally if it fails.
+
+## Prepared frozen L2 benchmark
+
+After the smoke check passes, run two consecutive copies of the included FF25
+L2 benchmark with the predeclared tolerance:
+
+```sh
+matlab -batch "addpath('code/matlab/validation'); run_author_l2_repeatability('ff25_daily_l2')"
+```
+
+The command writes aggregate results under `results/author_benchmark/`. A
+second case, `anomaly50_daily_l2`, freezes the L2 stage shared by the released
+anomaly L1/L2 routine. It is a diagnostic, not a substitute for the paper's
+L1/L2 result.
+
+Configuration is in `code/config/author_benchmarks.json`; tolerances are frozen
+in `code/config/tolerances.json`. Known blockers in the released L1/L2 entry
+point are recorded in `docs/KNOWN_DEVIATIONS.md` and must not be fixed on the
+execution computer.
