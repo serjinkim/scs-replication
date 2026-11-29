@@ -47,6 +47,28 @@ class ReplicationConfigTest(unittest.TestCase):
         self.assertLessEqual(repeat["absolute"], cross_machine["absolute"])
         self.assertLessEqual(repeat["relative"], cross_machine["relative"])
 
+    def test_wfr_characteristic_order_has_68_plus_12_fields(self):
+        path = REPOSITORY / "code" / "config" / "characteristics" / "wfr.json"
+        config = json.loads(path.read_text(encoding="utf-8"))
+        ratios = config["ratio_characteristics"]
+        returns = config["return_characteristics"]
+
+        self.assertEqual(len(ratios), 68)
+        self.assertEqual(len(set(ratios)), 68)
+        self.assertEqual(len(returns), 12)
+        self.assertEqual(len(set(returns)), 12)
+        self.assertEqual(len(ratios) + len(returns), 80)
+
+    def test_raw_contract_ids_are_unique(self):
+        path = REPOSITORY / "code" / "config" / "raw_contracts.json"
+        config = json.loads(path.read_text(encoding="utf-8"))
+        identifiers = [source["id"] for source in config["sources"]]
+
+        self.assertEqual(len(identifiers), len(set(identifiers)))
+        self.assertIn("ccm_link_history", identifiers)
+        self.assertIn("compustat_annual", identifiers)
+        self.assertIn("compustat_quarterly", identifiers)
+
 
 if __name__ == "__main__":
     unittest.main()

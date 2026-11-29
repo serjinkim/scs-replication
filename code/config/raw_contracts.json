@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "policy": "Contracts become strict only after review of the executor's metadata-only raw inventory.",
+  "sources": [
+    {
+      "id": "compustat_annual",
+      "contract_state": "provisional_until_manifest",
+      "path_prefix": "data/raw/wrds/compustat/annual/",
+      "allow_multiple": false,
+      "required_columns": [
+        "gvkey", "datadate", "fyear", "fyr", "conm", "cusip", "fic",
+        "sic", "sich", "naics", "at", "lt", "act", "lct", "che",
+        "dlc", "dltt", "dltis", "seq", "ceq", "pstk", "mib", "txp",
+        "txditc", "sale", "revt", "cogs", "gp", "xsga", "xrd", "xad",
+        "ib", "ni", "oibdp", "ebit", "ebitda", "xint", "txt", "dp",
+        "oancf", "capx", "ppent", "ppegt", "invt", "rect", "aco", "ap",
+        "lco", "intan", "ao", "lo", "csho", "ajex", "prcc_f", "sstk",
+        "prstkc", "dvc", "dvp", "dvt", "emp", "oiadp"
+      ],
+      "expected_query_filters": {
+        "consol": ["C"],
+        "indfmt": ["INDL"],
+        "datafmt": ["STD"],
+        "company_status": ["active", "inactive"]
+      },
+      "notes": "datadate is required even if WRDS displayed it as an automatically included identifier. Currency and POPSRC treatment remain pending manifest/query-metadata review."
+    },
+    {
+      "id": "compustat_quarterly",
+      "contract_state": "provisional_until_manifest",
+      "path_prefix": "data/raw/wrds/compustat/quarterly/",
+      "allow_multiple": false,
+      "required_columns": [
+        "gvkey", "datadate", "rdq", "fyearq", "fqtr", "fyr", "cusip",
+        "sic", "naics", "curcdq", "atq", "ltq", "actq", "lctq", "cheq",
+        "dlcq", "dlttq", "seqq", "ceqq", "pstkq", "txditcq", "saleq",
+        "revtq", "cogsq", "xsgaq", "ibq", "niq", "oibdpq", "oiadpq",
+        "xintq", "txtq", "dpq", "oancfy", "capxy", "ppentq", "ppegtq",
+        "invtq", "rectq", "acoq", "apq", "lcoq", "intanq", "aoq", "loq",
+        "cshoq", "ajexq", "prccq"
+      ],
+      "expected_query_filters": {
+        "consol": ["C"],
+        "indfmt": ["INDL"],
+        "datafmt": ["STD"],
+        "quarter_type": ["fiscal"],
+        "company_status": ["active", "inactive"]
+      },
+      "notes": "gpq is not required by the current 50-anomaly specification. Currency and POPSRC treatment remain pending manifest/query-metadata review."
+    },
+    {
+      "id": "ccm_link_history",
+      "contract_state": "strict",
+      "path_prefix": "data/raw/wrds/ccm/",
+      "allow_multiple": false,
+      "required_columns": [
+        "gvkey", "lpermno", "lpermco", "linkdt", "linkenddt", "linktype",
+        "linkprim", "liid"
+      ],
+      "join_policy": {
+        "linktype": ["LC", "LU", "LS"],
+        "linkprim": ["P", "C"],
+        "date_rule": "linkdt <= observation_date <= coalesce(linkenddt, infinity)"
+      }
+    },
+    {
+      "id": "crsp_daily",
+      "contract_state": "awaiting_manifest",
+      "path_prefix": "data/raw/wrds/crsp/daily/",
+      "allow_multiple": true,
+      "required_columns": [],
+      "notes": "CIZ column names and partition layout must be bound to the returned manifest before ingestion is written."
+    },
+    {
+      "id": "crsp_monthly",
+      "contract_state": "awaiting_manifest",
+      "path_prefix": "data/raw/wrds/crsp/monthly/",
+      "allow_multiple": true,
+      "required_columns": []
+    },
+    {
+      "id": "crsp_indexes",
+      "contract_state": "awaiting_manifest",
+      "path_prefix": "data/raw/wrds/crsp/indexes/",
+      "allow_multiple": true,
+      "required_columns": []
+    },
+    {
+      "id": "crsp_security_info",
+      "contract_state": "awaiting_manifest",
+      "path_prefix": "data/raw/wrds/crsp/security_info/",
+      "allow_multiple": true,
+      "required_columns": []
+    },
+    {
+      "id": "financial_ratios",
+      "contract_state": "awaiting_manifest",
+      "path_prefix": "data/raw/wrds/financial_ratios/",
+      "allow_multiple": true,
+      "required_columns": [],
+      "notes": "The 68 ordered ratio names are frozen separately in code/config/characteristics/wfr.json. Identifier/date columns must come from the manifest."
+    },
+    {
+      "id": "short_interest",
+      "contract_state": "awaiting_manifest",
+      "path_prefix": "data/raw/wrds/short_interest/",
+      "allow_multiple": true,
+      "required_columns": []
+    },
+    {
+      "id": "ken_french",
+      "contract_state": "awaiting_manifest",
+      "path_prefix": "data/external/ken_french/",
+      "allow_multiple": true,
+      "required_columns": [],
+      "notes": "Archive members include factors, FF25 portfolios, and the unstructured Siccodes49 definition."
+    }
+  ]
+}

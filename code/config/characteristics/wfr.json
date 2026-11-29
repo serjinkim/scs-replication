@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "source": "Internet Appendix D.2",
+  "formation_frequency": "monthly",
+  "accounting_information_rule": "latest public ratio observation available before formation; exact publication lag to be locked from returned source metadata",
+  "ratio_characteristics": [
+    "pe_exi", "pe_inc", "ps", "pcf", "evm", "bm", "capei", "dpr",
+    "npm", "opmbd", "opmad", "gpm", "ptpm", "cfm", "roa", "roe",
+    "roce", "aftret_eq", "aftret_invcapx", "aftret_equity", "pretret_noa",
+    "pretret_earnat", "equity_invcap", "debt_invcap", "totdebt_invcap",
+    "int_debt", "int_totdebt", "cash_lt", "invt_act", "rect_act",
+    "debt_at", "short_debt", "curr_debt", "lt_debt", "fcf_ocf",
+    "adv_sale", "profit_lct", "debt_ebitda", "ocf_lct", "lt_ppent",
+    "dltt_be", "debt_assets", "debt_capital", "de_ratio", "intcov",
+    "cash_ratio", "quick_ratio", "curr_ratio", "capital_ratio", "cash_debt",
+    "inv_turn", "at_turn", "rect_turn", "pay_turn", "sale_invcap",
+    "sale_equity", "sale_nwc", "rd_sale", "accrual", "gprof", "be",
+    "cash_conversion", "efftax", "intcov_ratio", "staff_sale", "divyield",
+    "ptb", "peg_trailing"
+  ],
+  "return_characteristics": [
+    "ret_lag1", "ret_lag2", "ret_lag3", "ret_lag4", "ret_lag5", "ret_lag6",
+    "ret_lag7", "ret_lag8", "ret_lag9", "ret_lag10", "ret_lag11", "ret_lag12"
+  ],
+  "expected_ratio_count": 68,
+  "expected_total_count": 80
+}

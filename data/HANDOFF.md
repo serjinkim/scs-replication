@@ -90,6 +90,23 @@ python3 code/python/inspect_raw_data.py \
 
 The full pass can be slow because it streams every compressed row.
 
+## Code-author review after the handoff
+
+This is not an additional executor command in the current assignment. After
+the schema manifests are committed, the code author runs:
+
+```sh
+python3 code/python/validate_raw_contracts.py \
+  --manifest data/manifests/raw_inventory.json \
+  --output data/manifests/raw_contract_validation.json \
+  --markdown data/manifests/raw_contract_validation.md
+```
+
+Compustat and CCM columns already requested are checked immediately. CRSP CIZ,
+Financial Ratios, short-interest, and Ken French contracts remain provisional
+until the returned headers are reviewed; a provisional structural pass is not
+permission to start ingestion.
+
 ## Executor completion block
 
 Fill this in when returning work:

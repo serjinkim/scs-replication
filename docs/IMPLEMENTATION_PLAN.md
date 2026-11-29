@@ -153,6 +153,12 @@ After inspection, create a versioned contract for each source containing:
 - allowed missing values and sentinel codes;
 - expected relation to other files.
 
+The initial machine-readable contracts are in `code/config/raw_contracts.json`.
+`code/python/validate_raw_contracts.py` matches them against the committed
+metadata-only inventory. A source marked `awaiting_manifest` or
+`provisional_until_manifest` is not ingestion-ready even when its current
+structural checks pass.
+
 Pass condition: every required source has exactly one accepted file or an
 explicit partition set, all required columns exist, and the manifest contains
 no row-level licensed data.
