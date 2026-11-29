@@ -15,7 +15,11 @@
   "expected_gross_weight": 1,
   "holding_period": {
     "rebalance": "monthly",
-    "within_month": "daily buy-and-hold drift without rebalancing"
+    "within_month": "daily buy-and-hold drift without rebalancing",
+    "daily_pnl": "sum(previous_close_dollar_holding * simple_return)",
+    "holding_update": "previous_close_dollar_holding * (1 + simple_return)",
+    "normalization_within_month": "none",
+    "missing_return_for_nonzero_holding": "error"
   },
   "post_construction": [
     "orthogonalize returns to the CRSP value-weighted market using in-sample beta",

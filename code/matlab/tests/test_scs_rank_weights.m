@@ -70,3 +70,51 @@ function testUniverseMaskIsAppliedBeforeMarketAggregate(testCase)
     verifyEqual(testCase, weights, [-0.5; 0; 0.5], 'AbsTol', 1e-14);
     verifyEqual(testCase, diagnostics.aggregate_market_equity, 200);
 end
+
+
+function testBuyAndHoldDriftsWithoutRenormalizing(testCase)
+    initial = [-0.5; 0.5];
+    daily = [0.10, 0.20; 0, 0.10];
+    [portfolioReturns, endingHoldings, diagnostics] = ...
+        scs_buy_and_hold_period(initial, daily);
+    verifyEqual(testCase, portfolioReturns, [0.05; 0.06], ...
+        'AbsTol', 1e-14);
+    verifyEqual(testCase, endingHoldings, [-0.55; 0.66], ...
+        'AbsTol', 1e-14);
+    verifyEqual(testCase, diagnostics.ending_net, 0.11, ...
+        'AbsTol', 1e-14);
+    verifyEqual(testCase, diagnostics.accounting_residual, 0, ...
+        'AbsTol', 1e-14);
+end
+
+
+function testMissingReturnForZeroHoldingIsIgnored(testCase)
+    initial = [-0.5; 0; 0.5];
+    daily = [0.10, NaN, 0.20];
+    [portfolioReturns, endingHoldings] = ...
+        scs_buy_and_hold_period(initial, daily);
+    verifyEqual(testCase, portfolioReturns, 0.05, 'AbsTol', 1e-14);
+    verifyEqual(testCase, endingHoldings, [-0.55; 0; 0.60], ...
+        'AbsTol', 1e-14);
+end
+
+
+function testMissingReturnForHeldStockFails(testCase)
+    initial = [-0.5; 0.5];
+    daily = [NaN, 0.10];
+    verifyError(testCase, ...
+        @() scs_buy_and_hold_period(initial, daily), ...
+        'SCS:MissingHeldReturn');
+end
+
+
+function testMinusOneReturnClosesPosition(testCase)
+    initial = [-0.5; 0.5];
+    daily = [0, -1; 0.10, NaN];
+    [portfolioReturns, endingHoldings] = ...
+        scs_buy_and_hold_period(initial, daily);
+    verifyEqual(testCase, portfolioReturns, [-0.5; -0.05], ...
+        'AbsTol', 1e-14);
+    verifyEqual(testCase, endingHoldings, [-0.55; 0], ...
+        'AbsTol', 1e-14);
+end
