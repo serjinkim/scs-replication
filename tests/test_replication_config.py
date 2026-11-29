@@ -1,5 +1,6 @@
 import json
 import csv
+import re
 import unittest
 from pathlib import Path
 
@@ -151,10 +152,73 @@ class ReplicationConfigTest(unittest.TestCase):
         self.assertEqual(len(panels["pc"]["published_rows"]), 11)
         self.assertEqual(panels["raw"]["coefficient_comparison"], "signed")
         self.assertEqual(panels["pc"]["coefficient_comparison"], "absolute")
+        author_path = (
+            REPOSITORY
+            / "scs-og-code"
+            / "Data"
+            / "Instruments"
+            / "managed_portfolios_anom_d_50.csv"
+        )
+        with author_path.open(newline="", encoding="utf-8-sig") as stream:
+            author_columns = set(next(csv.reader(stream))[3:])
+        self.assertTrue(
+            {row["factor_id"] for row in panels["raw"]["published_rows"]}
+            .issubset(author_columns)
+        )
         for panel in panels.values():
             self.assertEqual(panel["expected_factor_count"], 50)
             identifiers = [row["factor_id"] for row in panel["published_rows"]]
             self.assertEqual(len(identifiers), len(set(identifiers)))
+
+    def test_published_main_tables_02_and_03_have_valid_factor_ids(self):
+        wfr_path = REPOSITORY / "code" / "config" / "characteristics" / "wfr.json"
+        wfr = json.loads(wfr_path.read_text(encoding="utf-8"))
+        wfr_ids = set(wfr["ratio_characteristics"] + wfr["return_characteristics"])
+
+        table2_path = REPOSITORY / "code" / "config" / "published_main_table_02.json"
+        table2 = json.loads(table2_path.read_text(encoding="utf-8"))
+        table2_panels = {panel["id"]: panel for panel in table2["panels"]}
+        self.assertEqual(table2["target_id"], "main_table_02")
+        self.assertEqual(table2["source"]["pdf_page"], 41)
+        self.assertEqual(set(table2_panels), {"raw", "pc"})
+        self.assertTrue(
+            {
+                row["factor_id"]
+                for row in table2_panels["raw"]["published_rows"]
+            }.issubset(wfr_ids)
+        )
+        for panel in table2_panels.values():
+            self.assertEqual(len(panel["published_rows"]), 11)
+            self.assertEqual(panel["expected_factor_count"], 80)
+
+        table3_path = REPOSITORY / "code" / "config" / "published_main_table_03.json"
+        table3 = json.loads(table3_path.read_text(encoding="utf-8"))
+        self.assertEqual(table3["target_id"], "main_table_03")
+        self.assertEqual(table3["source"]["pdf_page"], 46)
+        self.assertEqual(len(table3["panels"]), 2)
+        for panel in table3["panels"]:
+            self.assertEqual(len(panel["published_rows"]), 11)
+            self.assertEqual(panel["coefficient_comparison"], "absolute")
+            for row in panel["published_rows"]:
+                match = re.fullmatch(r"PC([1-9][0-9]*)", row["factor_id"])
+                self.assertIsNotNone(match)
+                self.assertLessEqual(int(match.group(1)), panel["expected_factor_count"])
+
+    def test_published_main_table_04_is_complete_three_by_four_grid(self):
+        path = REPOSITORY / "code" / "config" / "published_main_table_04.json"
+        config = json.loads(path.read_text(encoding="utf-8"))
+        columns = [column["id"] for column in config["benchmark_columns"]]
+
+        self.assertEqual(config["target_id"], "main_table_04")
+        self.assertEqual(config["source"]["pdf_page"], 50)
+        self.assertEqual(config["units"], "annualized_percent")
+        self.assertEqual(len(columns), 4)
+        self.assertEqual(len(columns), len(set(columns)))
+        self.assertEqual(len(config["rows"]), 3)
+        for row in config["rows"]:
+            self.assertEqual(set(row["estimates"]), set(columns))
+            for estimate in row["estimates"].values():
+                self.assertGreater(estimate["standard_error"], 0)
 
 
 if __name__ == "__main__":

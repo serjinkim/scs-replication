@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "target_id": "main_table_03",
+  "title": "Largest SDF factors (models with interactions)",
+  "implementation_status": "blocked_on_reconstructed_interaction_inputs",
+  "source": {
+    "document": "Shrinking the Cross-Section",
+    "table": 3,
+    "pdf_page": 46,
+    "sample": "anomaly interactions: daily February 1974 through December 2017; WFR interactions: daily September 1968 through December 2017"
+  },
+  "published_decimals": 2,
+  "comparison_half_width": 0.005000001,
+  "panels": [
+    {
+      "id": "anomaly_interactions_pc",
+      "dataset_id": "anomaly1375_pc",
+      "expected_factor_count": 1375,
+      "coefficient_comparison": "absolute",
+      "published_rows": [
+        {"factor_id": "PC1", "label": "PC 1", "coefficient": -0.24, "absolute_t_statistic": 3.82},
+        {"factor_id": "PC2", "label": "PC 2", "coefficient": 0.27, "absolute_t_statistic": 3.22},
+        {"factor_id": "PC18", "label": "PC 18", "coefficient": 0.24, "absolute_t_statistic": 1.95},
+        {"factor_id": "PC17", "label": "PC 17", "coefficient": 0.24, "absolute_t_statistic": 1.95},
+        {"factor_id": "PC19", "label": "PC 19", "coefficient": -0.23, "absolute_t_statistic": 1.87},
+        {"factor_id": "PC41", "label": "PC 41", "coefficient": 0.23, "absolute_t_statistic": 1.79},
+        {"factor_id": "PC34", "label": "PC 34", "coefficient": 0.22, "absolute_t_statistic": 1.78},
+        {"factor_id": "PC26", "label": "PC 26", "coefficient": -0.20, "absolute_t_statistic": 1.59},
+        {"factor_id": "PC60", "label": "PC 60", "coefficient": 0.20, "absolute_t_statistic": 1.57},
+        {"factor_id": "PC10", "label": "PC 10", "coefficient": -0.18, "absolute_t_statistic": 1.57},
+        {"factor_id": "PC56", "label": "PC 56", "coefficient": -0.20, "absolute_t_statistic": 1.55}
+      ]
+    },
+    {
+      "id": "wfr_interactions_pc",
+      "dataset_id": "wfr3400_pc",
+      "expected_factor_count": 3400,
+      "coefficient_comparison": "absolute",
+      "published_rows": [
+        {"factor_id": "PC1", "label": "PC 1", "coefficient": -0.11, "absolute_t_statistic": 2.89},
+        {"factor_id": "PC5", "label": "PC 5", "coefficient": -0.14, "absolute_t_statistic": 1.97},
+        {"factor_id": "PC2", "label": "PC 2", "coefficient": -0.08, "absolute_t_statistic": 1.49},
+        {"factor_id": "PC21", "label": "PC 21", "coefficient": -0.13, "absolute_t_statistic": 1.46},
+        {"factor_id": "PC6", "label": "PC 6", "coefficient": 0.11, "absolute_t_statistic": 1.39},
+        {"factor_id": "PC50", "label": "PC 50", "coefficient": 0.11, "absolute_t_statistic": 1.27},
+        {"factor_id": "PC84", "label": "PC 84", "coefficient": -0.09, "absolute_t_statistic": 1.02},
+        {"factor_id": "PC7", "label": "PC 7", "coefficient": -0.07, "absolute_t_statistic": 0.97},
+        {"factor_id": "PC105", "label": "PC 105", "coefficient": 0.08, "absolute_t_statistic": 0.87},
+        {"factor_id": "PC108", "label": "PC 108", "coefficient": -0.08, "absolute_t_statistic": 0.86},
+        {"factor_id": "PC114", "label": "PC 114", "coefficient": -0.08, "absolute_t_statistic": 0.85}
+      ]
+    }
+  ],
+  "notes": [
+    "Both panels use PC-space portfolios.",
+    "PC eigenvector signs are arbitrary, so all coefficients are compared in absolute value."
+  ]
+}

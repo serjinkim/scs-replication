@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "target_id": "main_table_02",
+  "title": "Largest SDF factors (WFR portfolios)",
+  "implementation_status": "blocked_on_reconstructed_wfr_input",
+  "source": {
+    "document": "Shrinking the Cross-Section",
+    "table": 2,
+    "pdf_page": 41,
+    "sample": "daily, September 1964 through December 2017"
+  },
+  "published_decimals": 2,
+  "comparison_half_width": 0.005000001,
+  "panels": [
+    {
+      "id": "raw",
+      "dataset_id": "wfr80_raw",
+      "expected_factor_count": 80,
+      "coefficient_comparison": "signed",
+      "published_rows": [
+        {"factor_id": "fcf_ocf", "label": "Free cash flow/Operating cash flow", "coefficient": 3.64, "absolute_t_statistic": 5.49},
+        {"factor_id": "accrual", "label": "Accruals/Average assets", "coefficient": 2.85, "absolute_t_statistic": 4.13},
+        {"factor_id": "pe_inc", "label": "P/E (diluted, incl. EI)", "coefficient": -2.46, "absolute_t_statistic": 3.51},
+        {"factor_id": "ret_lag9", "label": "Month t - 9", "coefficient": 1.83, "absolute_t_statistic": 3.03},
+        {"factor_id": "ret_lag11", "label": "Month t - 11", "coefficient": 1.64, "absolute_t_statistic": 2.71},
+        {"factor_id": "ocf_lct", "label": "Operating CF/Current liabilities", "coefficient": 1.89, "absolute_t_statistic": 2.65},
+        {"factor_id": "cash_debt", "label": "Cash flow/Total debt", "coefficient": 1.80, "absolute_t_statistic": 2.48},
+        {"factor_id": "peg_trailing", "label": "Trailing P/E to growth (PEG) ratio", "coefficient": -1.63, "absolute_t_statistic": 2.47},
+        {"factor_id": "pe_exi", "label": "P/E (diluted, excl. EI)", "coefficient": -1.72, "absolute_t_statistic": 2.43},
+        {"factor_id": "ret_lag1", "label": "Month t - 1", "coefficient": -1.40, "absolute_t_statistic": 2.31},
+        {"factor_id": "evm", "label": "Enterprise value multiple", "coefficient": -1.43, "absolute_t_statistic": 2.11}
+      ]
+    },
+    {
+      "id": "pc",
+      "dataset_id": "wfr80_pc",
+      "expected_factor_count": 80,
+      "coefficient_comparison": "absolute",
+      "published_rows": [
+        {"factor_id": "PC7", "label": "PC 7", "coefficient": -3.39, "absolute_t_statistic": 6.64},
+        {"factor_id": "PC19", "label": "PC 19", "coefficient": -3.69, "absolute_t_statistic": 6.00},
+        {"factor_id": "PC6", "label": "PC 6", "coefficient": 2.48, "absolute_t_statistic": 5.06},
+        {"factor_id": "PC20", "label": "PC 20", "coefficient": -2.83, "absolute_t_statistic": 4.59},
+        {"factor_id": "PC26", "label": "PC 26", "coefficient": 2.78, "absolute_t_statistic": 4.20},
+        {"factor_id": "PC10", "label": "PC 10", "coefficient": 1.61, "absolute_t_statistic": 2.85},
+        {"factor_id": "PC2", "label": "PC 2", "coefficient": -0.59, "absolute_t_statistic": 2.66},
+        {"factor_id": "PC8", "label": "PC 8", "coefficient": 1.38, "absolute_t_statistic": 2.56},
+        {"factor_id": "PC5", "label": "PC 5", "coefficient": 0.98, "absolute_t_statistic": 2.44},
+        {"factor_id": "PC36", "label": "PC 36", "coefficient": 1.47, "absolute_t_statistic": 2.05},
+        {"factor_id": "PC25", "label": "PC 25", "coefficient": 1.31, "absolute_t_statistic": 2.00}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports absolute t-statistics.",
+    "PC eigenvector signs are arbitrary, so PC coefficients are compared in absolute value."
+  ]
+}
