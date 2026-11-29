@@ -140,6 +140,22 @@ class ReplicationConfigTest(unittest.TestCase):
         self.assertTrue(withheld["freeze_market_betas_in_test"])
         self.assertTrue(withheld["freeze_penalties_and_sdf_coefficients_in_test"])
 
+    def test_published_main_table_01_has_two_eleven_row_panels(self):
+        path = REPOSITORY / "code" / "config" / "published_main_table_01.json"
+        config = json.loads(path.read_text(encoding="utf-8"))
+        panels = {panel["id"]: panel for panel in config["panels"]}
+
+        self.assertEqual(config["target_id"], "main_table_01")
+        self.assertEqual(set(panels), {"raw", "pc"})
+        self.assertEqual(len(panels["raw"]["published_rows"]), 11)
+        self.assertEqual(len(panels["pc"]["published_rows"]), 11)
+        self.assertEqual(panels["raw"]["coefficient_comparison"], "signed")
+        self.assertEqual(panels["pc"]["coefficient_comparison"], "absolute")
+        for panel in panels.values():
+            self.assertEqual(panel["expected_factor_count"], 50)
+            identifiers = [row["factor_id"] for row in panel["published_rows"]]
+            self.assertEqual(len(identifiers), len(set(identifiers)))
+
 
 if __name__ == "__main__":
     unittest.main()

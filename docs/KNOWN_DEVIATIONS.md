@@ -88,6 +88,18 @@ regression test. The files under `scs-og-code/` remain frozen.
   withheld scaling window remains an explicit acceptance item to resolve from
   returned benchmarks rather than an assumed convention.
 
+## KD-008 - released L2 table formatter truncates the published table
+
+- **Evidence:** Main Table 1 reports eleven rows in each panel, while both
+  released copies of `table_L2coefs` hardcode `nrows = 10` and ignore the
+  configurable `L2_table_rows` value used elsewhere in the release.
+- **Risk:** copied console output cannot reproduce the published table even
+  when the underlying coefficient and standard-error paths are correct.
+- **Resolution:** the compatibility layer exposes the already-computed paths
+  and selected standard errors. The Table 1 verifier selects and checks the
+  published eleven rows from all 50 estimates without changing an estimator
+  call or editing the author source.
+
 ## Acceptance rule
 
 A compatibility patch is accepted only if its source hash, exact textual

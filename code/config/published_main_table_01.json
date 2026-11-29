@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "target_id": "main_table_01",
+  "title": "Largest SDF factors (50 anomaly portfolios)",
+  "source": {
+    "document": "Shrinking the Cross-Section",
+    "table": 1,
+    "pdf_page": 37,
+    "sample": "daily, November 1973 through December 2017"
+  },
+  "published_decimals": 2,
+  "comparison_half_width": 0.005000001,
+  "panels": [
+    {
+      "id": "raw",
+      "case_id": "anomaly50_daily_l1l2_raw",
+      "expected_factor_count": 50,
+      "coefficient_comparison": "signed",
+      "published_rows": [
+        {"factor_id": "r_indrrevlv", "label": "Industry rel. rev. (L.V.)", "coefficient": -0.88, "absolute_t_statistic": 3.53},
+        {"factor_id": "r_indmomrev", "label": "Ind. mom-reversals", "coefficient": 0.48, "absolute_t_statistic": 1.94},
+        {"factor_id": "r_indrrev", "label": "Industry rel. reversals", "coefficient": -0.43, "absolute_t_statistic": 1.70},
+        {"factor_id": "r_season", "label": "Seasonality", "coefficient": 0.32, "absolute_t_statistic": 1.29},
+        {"factor_id": "r_sue", "label": "Earnings surprises", "coefficient": 0.32, "absolute_t_statistic": 1.29},
+        {"factor_id": "r_valprof", "label": "Value-profitability", "coefficient": 0.30, "absolute_t_statistic": 1.18},
+        {"factor_id": "r_rome", "label": "Return on market equity", "coefficient": 0.30, "absolute_t_statistic": 1.18},
+        {"factor_id": "r_inv", "label": "Investment/Assets", "coefficient": -0.24, "absolute_t_statistic": 0.95},
+        {"factor_id": "r_roe", "label": "Return on equity", "coefficient": 0.24, "absolute_t_statistic": 0.95},
+        {"factor_id": "r_ciss", "label": "Composite issuance", "coefficient": -0.24, "absolute_t_statistic": 0.95},
+        {"factor_id": "r_mom12", "label": "Momentum (12m)", "coefficient": 0.23, "absolute_t_statistic": 0.91}
+      ]
+    },
+    {
+      "id": "pc",
+      "case_id": "anomaly50_daily_l1l2_pc",
+      "expected_factor_count": 50,
+      "coefficient_comparison": "absolute",
+      "published_rows": [
+        {"factor_id": "PC4", "label": "PC 4", "coefficient": 1.01, "absolute_t_statistic": 4.25},
+        {"factor_id": "PC1", "label": "PC 1", "coefficient": -0.54, "absolute_t_statistic": 3.08},
+        {"factor_id": "PC2", "label": "PC 2", "coefficient": -0.56, "absolute_t_statistic": 2.65},
+        {"factor_id": "PC9", "label": "PC 9", "coefficient": -0.63, "absolute_t_statistic": 2.51},
+        {"factor_id": "PC15", "label": "PC 15", "coefficient": 0.32, "absolute_t_statistic": 1.27},
+        {"factor_id": "PC17", "label": "PC 17", "coefficient": -0.30, "absolute_t_statistic": 1.18},
+        {"factor_id": "PC6", "label": "PC 6", "coefficient": -0.29, "absolute_t_statistic": 1.18},
+        {"factor_id": "PC11", "label": "PC 11", "coefficient": -0.19, "absolute_t_statistic": 0.74},
+        {"factor_id": "PC13", "label": "PC 13", "coefficient": -0.17, "absolute_t_statistic": 0.65},
+        {"factor_id": "PC23", "label": "PC 23", "coefficient": 0.15, "absolute_t_statistic": 0.56},
+        {"factor_id": "PC7", "label": "PC 7", "coefficient": 0.14, "absolute_t_statistic": 0.56}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports absolute t-statistics.",
+    "PC eigenvector signs are arbitrary, so PC coefficients are compared in absolute value.",
+    "Published values are rounded to two decimal places; comparison uses the declared half-width."
+  ]
+}

@@ -64,7 +64,7 @@ function report = run_author_l1l2_benchmark(caseId, repoRoot, outputPath)
     report.completed_at_utc = utc_timestamp();
     report.runtime_seconds = runtimeSeconds;
     report.input = input_summary(dates, returns, market, labels);
-    report.result = extract_result(estimates);
+    report.result = extract_result(estimates, labels, specification);
 
     if nargin < 3
         outputPath = fullfile(repoRoot, 'results', 'author_benchmark', ...
@@ -189,7 +189,7 @@ function validate_inputs(dates, returns, market, labels, specification)
 end
 
 
-function result = extract_result(estimates)
+function result = extract_result(estimates, labels, specification)
     requiredFields = {'coeffsPaths', 'objL2_IS', 'objL2_OOS', ...
         'optimal_model_L2', 'L2_kappa_grid', 'L2_penalty_grid', ...
         'L2_degrees_of_freedom', 'L2_cv_folds', ...
@@ -202,6 +202,9 @@ function result = extract_result(estimates)
         'The compatibility estimator did not return all required fields.');
 
     selected = estimates.optimal_model_L1L2;
+    assert(isfield(estimates.optimal_model_L2, 'standard_errors'), ...
+        'SCS:MissingL2StandardErrors', ...
+        'The compatibility estimator did not return selected L2 errors.');
     assert(selected.nonzero_count == ...
         estimates.L1_nonzero_grid(selected.l1_grid_index), ...
         'SCS:L1SelectionMismatch', ...
@@ -232,6 +235,15 @@ function result = extract_result(estimates)
     assert(all(isfinite(numericValues)), 'SCS:NonFiniteBenchmarkResult', ...
         'The patched author estimator returned non-finite values.');
 
+    l2StandardErrors = estimates.optimal_model_L2.standard_errors;
+    assert(all(l2StandardErrors > 0), 'SCS:InvalidL2StandardErrors', ...
+        'Selected L2 standard errors must be strictly positive.');
+    l2AbsoluteTStatistics = abs( ...
+        estimates.optimal_model_L2.coefficients ./ l2StandardErrors);
+    assert(all(isfinite(l2AbsoluteTStatistics)), ...
+        'SCS:NonFiniteL2TStatistics', ...
+        'Selected L2 t-statistics contain non-finite values.');
+
     result = struct();
     result.l2 = struct();
     result.l2.kappa_grid = estimates.L2_kappa_grid;
@@ -243,6 +255,9 @@ function result = extract_result(estimates)
     result.l2.objective_out_of_sample = estimates.objL2_OOS;
     result.l2.cv_folds = estimates.L2_cv_folds;
     result.l2.optimal = estimates.optimal_model_L2;
+    result.l2.factor_labels = factor_labels( ...
+        labels, specification.rotate_pc);
+    result.l2.absolute_t_statistics = l2AbsoluteTStatistics;
     result.l1l2 = struct();
     result.l1l2.nonzero_grid = estimates.L1_nonzero_grid;
     result.l1l2.cv_objective = estimates.L1L2_cv_objective;
@@ -251,6 +266,16 @@ function result = extract_result(estimates)
     result.l1l2.coefficients_at_selected_l2_by_fold = ...
         estimates.L1L2_cv_coefficients_at_selected_l2;
     result.l1l2.optimal = estimates.optimal_model_L1L2;
+end
+
+
+function labelsOut = factor_labels(labelsIn, rotatePC)
+    if rotatePC
+        labelsOut = arrayfun(@(index) sprintf('PC%d', index), ...
+            1:numel(labelsIn), 'UniformOutput', false);
+    else
+        labelsOut = reshape(labelsIn, 1, []);
+    end
 end
 
 

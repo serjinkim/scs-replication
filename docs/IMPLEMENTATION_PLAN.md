@@ -135,6 +135,26 @@ Pass condition: fixed inputs and configuration reproduce identical dates,
 asset labels, selected penalties, coefficient paths, and tables across two
 consecutive runs, subject only to a predeclared floating-point tolerance.
 
+The first paper-output benchmark is Main Table 1. Run the raw and PC anomaly
+cases in MATLAB from the repository root:
+
+```matlab
+addpath('code/matlab/drivers');
+run_author_l1l2_benchmark('anomaly50_daily_l1l2_raw', pwd);
+run_author_l1l2_benchmark('anomaly50_daily_l1l2_pc', pwd);
+```
+
+Then compare the two aggregate reports with the paper's published values:
+
+```sh
+python3 code/python/verify_main_table_01.py
+```
+
+This writes the three artifacts registered for `main_table_01`. PC coefficient
+signs are compared in absolute value because SVD eigenvector signs are
+arbitrary; raw-portfolio coefficient signs and all absolute t-statistics are
+checked against the paper's two-decimal rounding intervals.
+
 ### Gate 1 - inspect and contract the raw data
 
 The executor runs `code/python/inspect_raw_data.py` directly on compressed
