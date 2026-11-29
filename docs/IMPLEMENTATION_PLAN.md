@@ -187,6 +187,14 @@ the latest quarterly report lagged at least one month plus any additional
 signal-specific lag. Implement the 68 retained WFR ratios from Appendix D.2 and
 add monthly returns `t-1` through `t-12` to obtain 80 WFR characteristics.
 
+The ordered, machine-readable specifications are
+`code/config/characteristics/anomalies.json` and
+`code/config/characteristics/wfr.json`. The anomaly specification is tested
+against the exact 50-column order in the frozen author input. Shared derived
+items such as book equity remain named dependencies until their own formula and
+missing-value policy are frozen; implementations may not silently substitute a
+conventional definition.
+
 Industry signals use date-appropriate CRSP/Compustat SIC values mapped through
 the Fama-French 49-industry definitions. Missing signals remain missing until
 the portfolio-normalization step.

@@ -1,4 +1,5 @@
 import json
+import csv
 import unittest
 from pathlib import Path
 
@@ -68,6 +69,38 @@ class ReplicationConfigTest(unittest.TestCase):
         self.assertIn("ccm_link_history", identifiers)
         self.assertIn("compustat_annual", identifiers)
         self.assertIn("compustat_quarterly", identifiers)
+
+    def test_anomaly_spec_matches_frozen_author_column_order(self):
+        path = (
+            REPOSITORY
+            / "code"
+            / "config"
+            / "characteristics"
+            / "anomalies.json"
+        )
+        config = json.loads(path.read_text(encoding="utf-8"))
+        signals = config["signals"]
+        expected_order = list(range(1, 51))
+        configured_columns = [signal["author_return_column"] for signal in signals]
+
+        author_path = (
+            REPOSITORY
+            / "scs-og-code"
+            / "Data"
+            / "Instruments"
+            / "managed_portfolios_anom_50.csv"
+        )
+        with author_path.open(newline="", encoding="utf-8-sig") as stream:
+            author_columns = next(csv.reader(stream))[3:]
+
+        self.assertEqual(config["expected_signal_count"], 50)
+        self.assertEqual([signal["order"] for signal in signals], expected_order)
+        self.assertEqual(len({signal["id"] for signal in signals}), 50)
+        self.assertEqual(configured_columns, author_columns)
+        for signal in signals:
+            self.assertTrue(signal["formula"])
+            self.assertTrue(signal["timing"])
+            self.assertTrue(signal["dependencies"])
 
 
 if __name__ == "__main__":
