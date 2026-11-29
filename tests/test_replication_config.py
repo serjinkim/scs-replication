@@ -130,6 +130,11 @@ class ReplicationConfigTest(unittest.TestCase):
 
         self.assertTrue(managed["demarket_unconditionally"])
         self.assertFalse(managed["devol_unconditionally"])
+        self.assertTrue(
+            config["managed_characteristic_portfolios"][
+                "author_input_is_already_volatility_scaled"
+            ]
+        )
         self.assertTrue(ff25["demarket_unconditionally"])
         self.assertTrue(ff25["devol_unconditionally"])
         self.assertTrue(withheld["freeze_market_betas_in_test"])

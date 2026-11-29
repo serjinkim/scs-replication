@@ -70,6 +70,23 @@ regression test. The files under `scs-og-code/` remain frozen.
   and anomaly L1/L2 cases for raw returns and PCs. The instrumented driver runs
   one explicit case at a time and labels every result as patched author code.
 
+## KD-007 - managed-portfolio scaling code is absent
+
+- **Evidence:** Internet Appendix Tables 1-2 state that managed-portfolio
+  returns are rescaled to the in-sample standard deviation of market excess
+  returns. The released anomaly input has portfolio volatilities close to
+  market volatility but materially nonzero market betas. Consistently,
+  `scs_main.m` enables `demarket_unconditionally` and disables
+  `devol_unconditionally` for managed inputs.
+- **Risk:** independently scaling reconstructed inputs in the wrong order or
+  over the wrong window changes the penalty problem. The withheld-sample
+  scaling window cannot be inferred from the released construction code
+  because that code is absent.
+- **Resolution:** full-sample reconstruction scales raw managed returns once
+  upstream and leaves market orthogonalization to the author estimator. The
+  withheld scaling window remains an explicit acceptance item to resolve from
+  returned benchmarks rather than an assumed convention.
+
 ## Acceptance rule
 
 A compatibility patch is accepted only if its source hash, exact textual

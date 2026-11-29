@@ -22,8 +22,8 @@
     "missing_return_for_nonzero_holding": "error"
   },
   "post_construction": {
-    "managed_portfolios": "pass unscaled returns to the author estimator, which orthogonalizes them to the CRSP value-weighted market",
-    "volatility_rescaling": "none for characteristic-managed portfolios",
+    "managed_portfolios": "scale each raw managed-portfolio return to the in-sample standard deviation of market excess returns, then pass it to the author estimator for market orthogonalization",
+    "volatility_rescaling": "exactly once upstream; the author estimator must use devol_unconditionally=false",
     "separate_policy": "FF25 and withheld-sample MVE scaling are governed by code/config/estimation_preprocessing.json"
   }
 }

@@ -212,15 +212,21 @@ At each monthly formation date:
 4. demean and divide by the sum of absolute deviations;
 5. replace remaining missing portfolio weights by zero;
 6. rebalance monthly and evolve holdings as a daily buy-and-hold strategy;
-7. pass characteristic-managed portfolio returns without volatility rescaling
-   to the author estimator, which orthogonalizes them to the CRSP
-   value-weighted market using full-sample betas for the main results.
+7. rescale each raw characteristic-managed portfolio return to the in-sample
+   standard deviation of market excess returns;
+8. pass those scaled, not-yet-orthogonalized returns to the author estimator,
+   which removes their CRSP value-weighted market exposure using full-sample
+   betas for the main results.
 
-FF25 is different: after market orthogonalization, its returns are rescaled to
-the in-sample market standard deviation because FF25 weights are not maintained
-at constant leverage. In the withheld test, market betas are estimated only
-through 2004, and only the final OOS MVE return is scaled to OOS market
-volatility. These distinct policies are frozen in
+This ordering is supported by the released managed inputs: their volatilities
+are approximately equal to market volatility while their market betas are not
+zero, and `scs_main.m` therefore enables de-marketing but disables its own
+de-vol step. FF25 is different: its estimator performs both transformations
+because the downloaded FF25 input is not pre-scaled. In the withheld test,
+market betas are estimated only through 2004, and the final OOS MVE return is
+scaled to OOS market volatility. The candidate-portfolio volatility-scaling
+window for the withheld case remains unresolved because the upstream author
+construction code was not released. These distinct policies are tracked in
 `code/config/estimation_preprocessing.json`; applying both an upstream
 transformation and the same author-estimator option is prohibited.
 
