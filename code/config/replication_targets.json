@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "targets": [
+    {
+      "id": "main_figure_01",
+      "source": "main_paper",
+      "kind": "figure",
+      "number": 1,
+      "title": "OOS R2 from dual-penalty specification (FF25)",
+      "sample": "daily 1926-07 through 2017-12",
+      "datasets": ["ff25_raw", "ff25_pc"],
+      "required_artifacts": ["results/main/figure_01/data.json", "results/main/figure_01/figure.png", "results/main/figure_01/verification.json"]
+    },
+    {
+      "id": "main_figure_02",
+      "source": "main_paper",
+      "kind": "figure",
+      "number": 2,
+      "title": "L2 model selection and sparsity (FF25)",
+      "sample": "daily 1926-07 through 2017-12",
+      "datasets": ["ff25_raw", "ff25_pc"],
+      "required_artifacts": ["results/main/figure_02/data.json", "results/main/figure_02/figure.png", "results/main/figure_02/verification.json"]
+    },
+    {
+      "id": "main_figure_03",
+      "source": "main_paper",
+      "kind": "figure",
+      "number": 3,
+      "title": "OOS R2 from dual-penalty specification (50 anomalies)",
+      "sample": "daily 1973-11 through 2017-12",
+      "datasets": ["anomaly50_raw", "anomaly50_pc"],
+      "required_artifacts": ["results/main/figure_03/data.json", "results/main/figure_03/figure.png", "results/main/figure_03/verification.json"]
+    },
+    {
+      "id": "main_figure_04",
+      "source": "main_paper",
+      "kind": "figure",
+      "number": 4,
+      "title": "L2 model selection and sparsity (50 anomalies)",
+      "sample": "daily 1973-11 through 2017-12",
+      "datasets": ["anomaly50_raw", "anomaly50_pc"],
+      "required_artifacts": ["results/main/figure_04/data.json", "results/main/figure_04/figure.png", "results/main/figure_04/verification.json"]
+    },
+    {
+      "id": "main_figure_05",
+      "source": "main_paper",
+      "kind": "figure",
+      "number": 5,
+      "title": "OOS R2 from dual-penalty specification (WFR)",
+      "sample": "daily 1964-09 through 2017-12",
+      "datasets": ["wfr80_raw", "wfr80_pc"],
+      "required_artifacts": ["results/main/figure_05/data.json", "results/main/figure_05/figure.png", "results/main/figure_05/verification.json"]
+    },
+    {
+      "id": "main_figure_06",
+      "source": "main_paper",
+      "kind": "figure",
+      "number": 6,
+      "title": "L2 model selection and sparsity (WFR)",
+      "sample": "daily 1964-09 through 2017-12",
+      "datasets": ["wfr80_raw", "wfr80_pc"],
+      "required_artifacts": ["results/main/figure_06/data.json", "results/main/figure_06/figure.png", "results/main/figure_06/verification.json"]
+    },
+    {
+      "id": "main_figure_07",
+      "source": "main_paper",
+      "kind": "figure",
+      "number": 7,
+      "title": "OOS R2 for interaction models",
+      "sample": "anomaly interactions 1974-02 through 2017-12; WFR interactions 1968-09 through 2017-12",
+      "datasets": ["anomaly1375_raw", "anomaly1375_pc", "wfr3400_raw", "wfr3400_pc"],
+      "required_artifacts": ["results/main/figure_07/data.json", "results/main/figure_07/figure.png", "results/main/figure_07/verification.json"]
+    },
+    {
+      "id": "main_figure_08",
+      "source": "main_paper",
+      "kind": "figure",
+      "number": 8,
+      "title": "L1 sparsity of interaction models",
+      "sample": "anomaly interactions 1974-02 through 2017-12; WFR interactions 1968-09 through 2017-12",
+      "datasets": ["anomaly1375_raw", "anomaly1375_pc", "wfr3400_raw", "wfr3400_pc"],
+      "required_artifacts": ["results/main/figure_08/data.json", "results/main/figure_08/figure.png", "results/main/figure_08/verification.json"]
+    },
+    {
+      "id": "main_table_01",
+      "source": "main_paper",
+      "kind": "table",
+      "number": 1,
+      "title": "Largest SDF factors (50 anomalies)",
+      "sample": "daily 1973-11 through 2017-12",
+      "datasets": ["anomaly50_raw", "anomaly50_pc"],
+      "required_artifacts": ["results/main/table_01/data.json", "results/main/table_01/table.csv", "results/main/table_01/verification.json"]
+    },
+    {
+      "id": "main_table_02",
+      "source": "main_paper",
+      "kind": "table",
+      "number": 2,
+      "title": "Largest SDF factors (WFR)",
+      "sample": "daily 1964-09 through 2017-12",
+      "datasets": ["wfr80_raw", "wfr80_pc"],
+      "required_artifacts": ["results/main/table_02/data.json", "results/main/table_02/table.csv", "results/main/table_02/verification.json"]
+    },
+    {
+      "id": "main_table_03",
+      "source": "main_paper",
+      "kind": "table",
+      "number": 3,
+      "title": "Largest SDF factors (interaction models)",
+      "sample": "anomaly interactions 1974-02 through 2017-12; WFR interactions 1968-09 through 2017-12",
+      "datasets": ["anomaly1375_pc", "wfr3400_pc"],
+      "required_artifacts": ["results/main/table_03/data.json", "results/main/table_03/table.csv", "results/main/table_03/verification.json"]
+    },
+    {
+      "id": "main_table_04",
+      "source": "main_paper",
+      "kind": "table",
+      "number": 4,
+      "title": "MVE portfolio annualized OOS alpha in 2005-2017",
+      "sample": "train through 2004; strictly withheld 2005-2017",
+      "datasets": ["anomaly50", "wfr80", "anomaly1375"],
+      "required_artifacts": ["results/main/table_04/data.json", "results/main/table_04/table.csv", "results/main/table_04/verification.json"]
+    },
+    {
+      "id": "appendix_figure_01",
+      "source": "internet_appendix",
+      "kind": "figure",
+      "number": 1,
+      "title": "Sampling variance of b",
+      "sample": "50 anomaly portfolio PCs",
+      "datasets": ["anomaly50_pc"],
+      "required_artifacts": ["results/appendix/figure_01/data.json", "results/appendix/figure_01/figure.png", "results/appendix/figure_01/verification.json"]
+    },
+    {
+      "id": "appendix_figure_02",
+      "source": "internet_appendix",
+      "kind": "figure",
+      "number": 2,
+      "title": "Relative shrinkage by method",
+      "sample": "50 anomaly portfolio PCs",
+      "datasets": ["anomaly50_pc"],
+      "required_artifacts": ["results/appendix/figure_02/data.json", "results/appendix/figure_02/figure.png", "results/appendix/figure_02/verification.json"]
+    },
+    {
+      "id": "appendix_figure_03",
+      "source": "internet_appendix",
+      "kind": "figure",
+      "number": 3,
+      "title": "L1 coefficient paths (50 anomalies)",
+      "sample": "daily 1973-11 through 2017-12",
+      "datasets": ["anomaly50_raw", "anomaly50_pc"],
+      "required_artifacts": ["results/appendix/figure_03/data.json", "results/appendix/figure_03/figure.png", "results/appendix/figure_03/verification.json"]
+    },
+    {
+      "id": "appendix_figure_04",
+      "source": "internet_appendix",
+      "kind": "figure",
+      "number": 4,
+      "title": "L1 coefficient paths (WFR)",
+      "sample": "daily 1964-09 through 2017-12",
+      "datasets": ["wfr80_raw", "wfr80_pc"],
+      "required_artifacts": ["results/appendix/figure_04/data.json", "results/appendix/figure_04/figure.png", "results/appendix/figure_04/verification.json"]
+    },
+    {
+      "id": "appendix_figure_05",
+      "source": "internet_appendix",
+      "kind": "figure",
+      "number": 5,
+      "title": "Time series of MVE portfolio returns",
+      "sample": "full and strictly withheld samples as panel-specific",
+      "datasets": ["anomaly50", "anomaly1375"],
+      "required_artifacts": ["results/appendix/figure_05/data.json", "results/appendix/figure_05/figure.png", "results/appendix/figure_05/verification.json"]
+    },
+    {
+      "id": "appendix_table_01",
+      "source": "internet_appendix",
+      "kind": "table",
+      "number": 1,
+      "title": "Mean annualized returns on 50 anomaly portfolios",
+      "sample": "full, pre-2005, and post-2005; daily 1973-11 through 2017-12",
+      "datasets": ["anomaly50"],
+      "required_artifacts": ["results/appendix/table_01/data.json", "results/appendix/table_01/table.csv", "results/appendix/table_01/verification.json"]
+    },
+    {
+      "id": "appendix_table_02",
+      "source": "internet_appendix",
+      "kind": "table",
+      "number": 2,
+      "title": "Mean annualized returns on 80 WFR portfolios",
+      "sample": "full, pre-2005, and post-2005; daily 1964-09 through 2017-12",
+      "datasets": ["wfr80"],
+      "required_artifacts": ["results/appendix/table_02/data.json", "results/appendix/table_02/table.csv", "results/appendix/table_02/verification.json"]
+    },
+    {
+      "id": "appendix_table_03",
+      "source": "internet_appendix",
+      "kind": "table",
+      "number": 3,
+      "title": "Percentage of variance explained by PCs",
+      "sample": "dataset-specific full samples",
+      "datasets": ["ff25", "anomaly50", "wfr80", "anomaly1375", "wfr3400"],
+      "required_artifacts": ["results/appendix/table_03/data.json", "results/appendix/table_03/table.csv", "results/appendix/table_03/verification.json"]
+    }
+  ],
+  "expected_target_count": 20
+}

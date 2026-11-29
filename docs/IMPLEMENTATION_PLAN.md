@@ -274,6 +274,11 @@ Each output receives a status: exact author-code reproduction, rebuilt-data
 replication, or current-vintage extension. These statuses may not be mixed in a
 single table without explicit labels.
 
+The complete 20-item registry is `code/config/replication_targets.json`.
+`code/python/check_replication_targets.py` marks a target verified only when
+its numerical data, rendered artifact, and passing `verification.json` all
+exist. File presence alone is not completion evidence.
+
 ### Gate 7 - withheld-sample tests
 
 Estimate market betas, penalties, and SDF coefficients using data through 2004.
