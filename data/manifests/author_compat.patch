@@ -1,0 +1,34 @@
+--- scs-og-code/SCS_L1L2est.m
++++ data/interim/author_compat/SCS_L1L2est.m
+@@ -3 +3 @@
+-function [estimates] = SCS_L2est(dates, re, market, freq, anomalies, p) % p is a structure of parameters
++function [estimates] = SCS_L1L2est(dates, re, market, freq, anomalies, p) % p is a structure of parameters
+@@ -263,0 +264,4 @@
++p.L2_kappa_grid = x;
++p.L2_penalty_grid = l;
++p.L2_degrees_of_freedom = df;
++p.L2_cv_folds = objL2_folds;
+@@ -355,4 +359,19 @@
+-
+-
+-%% Plot L1/L2 countour map
+-hL1L2Map = plot_L1L2map(x, L1range, cv_test, 'elasticnet_contour', p);
++p.L1_nonzero_grid = L1range;
++p.L1L2_cv_objective = cv_test;
++p.L1L2_cv_standard_error = cv_test_se;
++p.L1L2_cv_folds = cv_folds;
++p.L1L2_cv_coefficients_at_selected_l2 = cv_phi(cv_L2pen, :);
++p.optimal_model_L1L2.l1_grid_index = cv_L1pen;
++p.optimal_model_L1L2.l2_grid_index = cv_L2pen;
++p.optimal_model_L1L2.nonzero_count = L1range(cv_L1pen);
++p.optimal_model_L1L2.kappa = x(cv_L2pen);
++p.optimal_model_L1L2.objective = p.R2oos_L1L2;
++p.optimal_model_L1L2.selection_bias = p.R2oos_bias_L1L2;
++p.optimal_model_L1L2.selection_bias_se = p.R2oos_bias_se_L1L2;
++estimates = p;
++
++
++%% Plot L1/L2 contour map only when plotting is requested
++if p.plot_objective
++    plot_L1L2map(x, L1range, cv_test, 'elasticnet_contour', p);
++end

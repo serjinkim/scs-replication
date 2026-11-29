@@ -10,9 +10,10 @@ regression test. The files under `scs-og-code/` remain frozen.
   `SCS_L2est`, although `scs_main.m` calls `SCS_L1L2est`.
 - **Risk:** behavior can depend on MATLAB release and warning settings, and the
   intended L1/L2 routine is ambiguous to static tooling.
-- **Resolution:** pending. Generate or maintain a one-line patched execution
-  copy outside `scs-og-code/`; verify its remaining bytes against the frozen
-  source before execution.
+- **Resolution:** `code/python/build_author_compat.py` verifies the frozen
+  source hash and generates a one-line name repair outside `scs-og-code/`.
+  The same compatibility build also applies the separately recorded output
+  instrumentation below.
 
 ## KD-002 - L1 results are not returned
 
@@ -23,8 +24,11 @@ regression test. The files under `scs-og-code/` remain frozen.
   also not placed in the returned structure.
 - **Risk:** `scs_main.m` cannot programmatically preserve the L1/L2 estimates
   needed for an auditable replication.
-- **Resolution:** pending. Add output-only instrumentation to the patched
-  execution copy, without changing the estimator or cross-validation calls.
+- **Resolution:** the compatibility build exposes already-computed grids,
+  cross-validation surfaces, selected indices, and fold coefficients, then
+  returns the updated structure. It does not add or change estimator or
+  cross-validation calls. Full-sample sparse coefficient-path construction is
+  still missing from the release and remains a later replication task.
 
 ## KD-003 - L1/L2 always creates a figure
 
@@ -32,8 +36,9 @@ regression test. The files under `scs-og-code/` remain frozen.
   all three `plot_*` options are false.
 - **Risk:** headless execution can fail, and numerical validation is coupled to
   graphics availability.
-- **Resolution:** pending. Suppress or redirect the figure only in the
-  compatibility layer; numerical arrays must remain unchanged.
+- **Resolution:** the compatibility build guards only the contour plotting call
+  with the routine's existing `plot_objective` flag. Numerical arrays and
+  estimator calls are unchanged.
 
 ## KD-004 - released inputs do not cover all paper cases
 
@@ -59,3 +64,8 @@ regression test. The files under `scs-og-code/` remain frozen.
 A compatibility patch is accepted only if its source hash, exact textual
 changes, MATLAB release, and regression output are recorded. A patched result
 must never be labeled an unmodified-author-code result.
+
+The checked-in build manifest and unified diff are
+`data/manifests/author_compat_patch.json` and
+`data/manifests/author_compat.patch`. The generated MATLAB file is local and
+ignored under `data/interim/author_compat/`.

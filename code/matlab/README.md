@@ -43,3 +43,16 @@ Configuration is in `code/config/author_benchmarks.json`; tolerances are frozen
 in `code/config/tolerances.json`. Known blockers in the released L1/L2 entry
 point are recorded in `docs/KNOWN_DEVIATIONS.md` and must not be fixed on the
 execution computer.
+
+## Prepared L1/L2 compatibility build
+
+Before any L1/L2 run, generate the compatibility copy from the frozen source:
+
+```sh
+python3 code/python/build_author_compat.py
+```
+
+The builder refuses an unknown source hash, preserves the original CRLF line
+endings, writes the execution copy only under ignored `data/interim/`, and
+records an auditable manifest and unified diff under `data/manifests/`. The
+compatibility result must be labeled as patched-author-code output.

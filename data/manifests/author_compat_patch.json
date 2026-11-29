@@ -1,0 +1,28 @@
+{
+  "output_line_endings": "CRLF",
+  "output_path": "data/interim/author_compat/SCS_L1L2est.m",
+  "output_sha256": "7d203079e506df1ea74e22fe5e465cdc4100a95abe353e02872900cd7b719542",
+  "patch_version": 1,
+  "schema_version": 1,
+  "source_line_endings": "CRLF",
+  "source_path": "scs-og-code/SCS_L1L2est.m",
+  "source_sha256": "74304db82004dc986e100579622510d2233d558d89923795829b547d7fa0081c",
+  "transformations": [
+    {
+      "id": "function_name",
+      "purpose": "Make the top-level function name match its filename and caller."
+    },
+    {
+      "id": "l2_output_instrumentation",
+      "purpose": "Expose already-computed L2 grids, degrees of freedom, and CV folds."
+    },
+    {
+      "id": "l1l2_output_instrumentation",
+      "purpose": "Return already-computed L1/L2 surfaces, selected indices, and fold coefficients."
+    },
+    {
+      "id": "headless_plot_guard",
+      "purpose": "Honor the existing plot_objective flag without changing numerical calls."
+    }
+  ]
+}
