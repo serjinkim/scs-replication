@@ -106,6 +106,8 @@ function write_selection(raw, pc, titleText, basePath)
             level.objective_out_of_sample, '-.', 'LineWidth', 1.5);
         legends{end + 1} = 'P&S level shrinkage'; %#ok<AGROW>
     end
+    % Same vertical range as the author's plot_L2cv.
+    ylim([0, max(0.1, min(10, 2 * max(raw.model.l2.objective_out_of_sample)))]);
     xlabel('Root expected SR^2 (kappa)');
     ylabel('Cross-sectional R^2');
     title(['L2 selection: ' titleText]);

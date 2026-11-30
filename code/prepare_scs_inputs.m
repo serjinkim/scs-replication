@@ -2,7 +2,7 @@ function report = prepare_scs_inputs(dataRoot, outputRoot)
 %PREPARE_SCS_INPUTS Build author-compatible scratch replication inputs.
 %
 % Usage:
-%   prepare_scs_inputs('E:\AP_Project\downloads', 'data/processed')
+%   prepare_scs_inputs('data/raw')   % writes data/processed/managed_portfolios
 %
 % The function performs no estimation. It constructs the 50-anomaly, WFR,
 % and nonlinear managed-return panels for the paper, frozen-extension, and

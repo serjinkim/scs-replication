@@ -8,12 +8,7 @@ function values = scs_parse_date(values, label)
         values.TimeZone = '';
         return
     end
-    if isnumeric(values)
-        textValues = string(values);
-    else
-        textValues = string(values);
-    end
-    textValues = strtrim(textValues);
+    textValues = strtrim(string(values));  % numeric yyyymmdd dates included
     formats = {'yyyy-MM-dd', 'MM/dd/yyyy', 'yyyyMMdd', 'yyyyMM', ...
         'yyyy/MM/dd', 'MM/yyyy'};
     parsed = NaT(size(textValues));
