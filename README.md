@@ -49,6 +49,69 @@ Run `run_scs_author` first so its tables appear in the comparisons. Model
 results are cached and reused only while inputs, settings, and code are
 unchanged. A missing portfolio return stops the run; it is never set to zero.
 
+## Teammate handoff: running on the raw data
+
+Everything needed is in this repository except the data files, which are
+licensed (WRDS) or downloaded separately (Ken French) and are never committed.
+
+**1. Software.** MATLAB R2023b or later (tested on R2026b) with the
+Statistics and Machine Learning Toolbox. Recommended: 32 GB RAM and about
+50 GB free disk (raw files, cached daily data, and models).
+
+**2. Put the 14 input files in one folder.** `data/raw/` inside the
+repository is convenient: everything under `data/` except the two README/
+inventory files is git-ignored. Subfolders are fine because the search is
+recursive, but each file name must appear exactly once.
+
+```text
+data/raw/
+├── wrds/                                   # 9 WRDS files (names exactly as below)
+│   ├── scs_ccm_link_history.csv.gz
+│   ├── scs_compustat_funda_1950_latest.csv.gz
+│   ├── scs_compustat_fundq_1960_latest.csv.gz
+│   ├── scs_crsp_daily_1963_latest.csv.gz
+│   ├── scs_crsp_daily_indices_1963_latest.csv.gz
+│   ├── scs_crsp_monthly_1925_latest.csv.gz
+│   ├── scs_crsp_security_info_history.csv.gz
+│   ├── scs_wrds_finratios_monthly_1963_latest.csv.gz
+│   └── scs_short_interest_combined_1973_2025.csv.gz
+└── ken_french/                             # 5 Ken French CSVs, unedited
+    ├── 25_Portfolios_5x5_Daily.csv
+    ├── F-F_Research_Data_Factors_daily.csv
+    ├── F-F_Research_Data_5_Factors_2x3_daily.csv
+    ├── F-F_Momentum_Factor_daily.csv
+    └── 49_Industry_Portfolios.csv
+```
+
+Other files (`scs_short_interest_1973_2024.csv.gz`, monthly Ken French files,
+`Siccodes49.txt`, macOS `._*` files) are not needed. Expected columns are in
+[`data/data_inventory.md`](data/data_inventory.md); a missing file or
+column stops the run with its name. If MATLAB cannot read a `.csv.gz`, run `gunzip -k` on it in
+place; the code then uses the `.csv`.
+
+**3. Run, from the repository root, in this order.** Long steps are best run
+in batch mode with a log, e.g.
+`matlab -batch "addpath('code'); prepare_scs_inputs('data/raw')" > prepare.log 2>&1`.
+
+```matlab
+addpath('code')
+results = runtests('code/tests');        % seconds; 7 must pass
+run_scs_author()                         % about 4 minutes -> results/author
+prepare_scs_inputs('data/raw')           % longest step -> data/processed/
+run_scs_replication(fullfile('data','processed','managed_portfolios'))  % -> results/final
+```
+
+`prepare_scs_inputs` stops with an `SCS:` error identifier and a message
+naming the file, column, or date when an input does not meet the contract;
+it never fills a missing value silently. Daily-data and model results are
+cached, so a rerun after an error resumes, except that editing any `.m` file
+invalidates the caches.
+
+**4. Send back** (privately, not through Git): the `results/` folder,
+`data/processed/managed_portfolios/coverage.csv` and
+`preparation_manifest.json`, and any log or error message. Do not commit
+`data/` or `results/`.
+
 ## Fixed paper specifications
 
 | Input | Factors | Paper sample | CV folds |

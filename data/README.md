@@ -68,7 +68,9 @@ Only cross-sectional ranks enter the portfolios, so the share units of
 ## Current blockers
 
 None in the received inventory, given the book-equity and short-interest
-assumptions above. Execution has not yet been tested in MATLAB.
+assumptions above. Every column the code reads is present in
+`data_inventory.md`. The author-data path (`run_scs_author`) has been run in
+MATLAB R2026b; the raw-data path has not yet been run on the actual files.
 
 Raw files, generated managed returns, and result files must remain outside the
 public repository.
