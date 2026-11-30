@@ -93,12 +93,7 @@ end
 
 
 function [compatRoot, manifest] = build_compatibility_copy(repoRoot)
-    builder = fullfile(repoRoot, 'code', 'python', ...
-        'build_author_compat.py');
-    command = sprintf('python3 "%s"', builder);
-    [status, output] = system(command);
-    assert(status == 0, 'SCS:CompatibilityBuildFailed', ...
-        'Compatibility build failed:\n%s', output);
+    compatRoot = scs_ensure_author_compat(repoRoot);
     manifestPath = fullfile(repoRoot, 'data', 'manifests', ...
         'author_compat_patch.json');
     manifest = jsondecode(fileread(manifestPath));
@@ -106,7 +101,6 @@ function [compatRoot, manifest] = build_compatibility_copy(repoRoot)
         '74304db82004dc986e100579622510d2233d558d89923795829b547d7fa0081c'), ...
         'SCS:UnexpectedCompatibilitySource', ...
         'Compatibility manifest has the wrong author source hash.');
-    compatRoot = fullfile(repoRoot, 'data', 'interim', 'author_compat');
 end
 
 

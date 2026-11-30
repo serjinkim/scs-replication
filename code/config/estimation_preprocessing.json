@@ -23,7 +23,7 @@
     "market_beta_estimation_sample": "through 2004 only",
     "freeze_market_betas_in_test": true,
     "freeze_penalties_and_sdf_coefficients_in_test": true,
-    "candidate_portfolio_scaling_window": "unresolved because the released portfolio-construction code is absent; must be fixed before the withheld run",
+    "candidate_portfolio_scaling_window": "through 2004 only; the OOS wrapper re-scales candidate returns on the training window before estimation",
     "final_mve_scaling": "scale OOS MVE returns to the standard deviation of the market index return in the OOS period"
   },
   "guardrail": "For managed portfolios, perform volatility scaling exactly once upstream and market orthogonalization exactly once inside the author estimator. For FF25, both transformations remain inside the author estimator."

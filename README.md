@@ -1,16 +1,16 @@
 # Shrinking the Cross-Section Replication
 
-Replication project for MIT 15.470 (PhD Asset Pricing).
+Replication of Kozak, Nagel, and Santosh, “Shrinking the Cross-Section,” for
+MIT 15.470. The project audits the supplied author files, reconstructs the
+managed portfolios from raw data, and extends the sample beyond December 2017.
 
-Original paper: S. Kozak, S. Nagel, and S. Santosh, “Shrinking the Cross-Section,” *Journal of Financial Economics* (2020). [Paper](https://doi.org/10.1016/j.jfineco.2019.06.008)
+The original release is preserved unchanged under `scs-og-code/`.
 
-The original MATLAB code and data are in `scs-og-code/`.
+Start with:
 
-The replication uses a split workflow: the code author works from schemas and
-synthetic fixtures, while a separate data executor keeps licensed WRDS data
-local and runs the pipeline. Start with:
+- [`RUN.md`](RUN.md) - exact teammate commands and expected outputs
+- [`DATA_REQUIREMENTS.md`](DATA_REQUIREMENTS.md) - input files and schemas
+- [`REPLICATION_NOTES.md`](REPLICATION_NOTES.md) - assumptions, discrepancies,
+  and blockers
 
-- [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md)
-- [`docs/KNOWN_DEVIATIONS.md`](docs/KNOWN_DEVIATIONS.md)
-- [`data/HANDOFF.md`](data/HANDOFF.md)
-- [`code/HANDOFF.md`](code/HANDOFF.md)
+Licensed data and generated results are intentionally excluded from Git.

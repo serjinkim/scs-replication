@@ -1,38 +1,14 @@
-# Data layout
+# Data directory
 
-The current executor instructions and commit-safe metadata rules are in
-[`HANDOFF.md`](HANDOFF.md).
+Raw licensed observations and generated panels are ignored by Git. The only
+tracked source-data description is the metadata-only
+[`data_inventory.md`](data_inventory.md).
 
-Downloaded and licensed data must remain local and must not be committed to
-this public repository.
+- Put downloads anywhere below the data root passed to
+  `prepare_scs_inputs`.
+- Generated author-compatible CSVs go to `processed/managed_portfolios/`.
+- Temporary streamed partitions go to `processed/scratch_work/`.
+- Do not commit raw data, sample observations, or managed portfolio returns.
 
-```text
-data/
-├── external/
-│   └── ken_french/                 Public Ken French downloads
-├── raw/
-│   └── wrds/
-│       ├── ccm/                    CRSP/Compustat link history
-│       ├── compustat/
-│       │   ├── annual/             Fundamentals Annual
-│       │   └── quarterly/          Fundamentals Quarterly
-│       ├── crsp/
-│       │   ├── daily/              Daily CIZ security returns
-│       │   ├── indexes/            Daily market index returns
-│       │   ├── monthly/            Monthly CIZ security data
-│       │   └── security_info/      Security information history
-│       ├── financial_ratios/       WRDS Firm-Level Financial Ratios
-│       └── short_interest/         FINRA Short Interest by WRDS
-├── interim/                        Rebuildable merged panels and signals
-├── processed/
-│   └── managed_portfolios/         Model-ready managed portfolio returns
-└── manifests/                      Shareable schemas, checksums, and coverage
-```
-
-Keep WRDS files compressed in their matching `raw/wrds` directory. Put Ken
-French archives in `external/ken_french`. The pipeline will write rebuildable
-intermediate files to `interim` and model inputs to `processed`.
-
-Only metadata that contains no licensed observations may be committed under
-`manifests`. Raw data, sample rows, firm-level extracts, and reconstructed
-return panels must stay private.
+See [`../DATA_REQUIREMENTS.md`](../DATA_REQUIREMENTS.md) for exact filenames
+and schemas.
