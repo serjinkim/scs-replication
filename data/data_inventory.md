@@ -1,8 +1,8 @@
 # Data Inventory
 
-Generated on: 2026-11-29 12:38:32
+Generated on: 2026-11-30 08:44:55
 Data directory: `E:\AP_Project\downloads`
-Total number of files: 11
+Total number of files: 10
 
 ## Dataset Summary
 
@@ -15,10 +15,9 @@ Total number of files: 11
 | scs_crsp_daily_indices_1963_latest.csv.gz | 15,856 | 5 |
 | scs_crsp_monthly_1925_latest.csv.gz | 5,307,138 | 20 |
 | scs_crsp_security_info_history.csv.gz | 40,518 | 15 |
+| scs_short_interest_1973_2024.csv.gz | 4,770,658 | 9 |
+| scs_short_interest_combined_1973_2025.csv.gz | 5,264,086 | 8 |
 | scs_wrds_finratios_monthly_1963_latest.csv.gz | 3,072,264 | 78 |
-| ._scs_ccm_link_history.csv.gz | Error | Error |
-| ._scs_compustat_funda_1950_latest.csv.gz | Error | Error |
-| ._scs_compustat_fundq_1960_latest.csv.gz | Error | Error |
 
 ---
 
@@ -312,7 +311,52 @@ Total number of files: 11
 
 ---
 
-## 8. scs_wrds_finratios_monthly_1963_latest.csv.gz
+## 8. scs_short_interest_1973_2024.csv.gz
+
+- **File path:** `scs_short_interest_1973_2024.csv.gz`
+- **Dimensions:** 4,770,658 × 9
+- **Number of rows:** 4,770,658
+- **Number of columns:** 9
+
+### Column Information
+
+| No. | Column Name | Data Type |
+| ---: | --- | --- |
+| 1 | `tic` | `str` |
+| 2 | `datadate` | `str` |
+| 3 | `gvkey` | `float64` |
+| 4 | `conm` | `str` |
+| 5 | `cik` | `float64` |
+| 6 | `iid` | `int64` |
+| 7 | `shortint` | `float64` |
+| 8 | `shortintadj` | `float64` |
+| 9 | `splitadjdate` | `str` |
+
+---
+
+## 9. scs_short_interest_combined_1973_2025.csv.gz
+
+- **File path:** `scs_short_interest_combined_1973_2025.csv.gz`
+- **Dimensions:** 5,264,086 × 8
+- **Number of rows:** 5,264,086
+- **Number of columns:** 8
+
+### Column Information
+
+| No. | Column Name | Data Type |
+| ---: | --- | --- |
+| 1 | `permno` | `float64` |
+| 2 | `short_date` | `str` |
+| 3 | `available_date` | `object` |
+| 4 | `short_shares` | `int64` |
+| 5 | `source` | `str` |
+| 6 | `available_date_source` | `object` |
+| 7 | `match_status` | `str` |
+| 8 | `duplicate_permno_date` | `bool` |
+
+---
+
+## 10. scs_wrds_finratios_monthly_1963_latest.csv.gz
 
 - **File path:** `scs_wrds_finratios_monthly_1963_latest.csv.gz`
 - **Dimensions:** 3,072,264 × 78
@@ -404,29 +448,11 @@ Total number of files: 11
 
 ---
 
-## 9. ._scs_ccm_link_history.csv.gz
-
-**Error:** Not a gzipped file (b'\x00\x05')
-
----
-
-## 10. ._scs_compustat_funda_1950_latest.csv.gz
-
-**Error:** Not a gzipped file (b'\x00\x05')
-
----
-
-## 11. ._scs_compustat_fundq_1960_latest.csv.gz
-
-**Error:** Not a gzipped file (b'\x00\x05')
-
----
-
 ---
 
 # Serjin Data Inventory
 
-Total number of CSV files: 9
+Total number of CSV files: 9 (plus `Siccodes49.txt`)
 
 ## Dataset Summary
 
@@ -463,6 +489,7 @@ Total number of CSV files: 9
 | F-F_Momentum_Factor_daily.csv | 1 | Daily | 26,237 | 2 |
 | F-F_Momentum_Factor.csv | 1 | Monthly | 1,197 | 2 |
 | F-F_Momentum_Factor.csv | 2 | Annual | 99 | 2 |
+| Siccodes49.txt | 1 | Static (text) | 598 SIC ranges | 49 industries |
 
 ---
 
@@ -1600,5 +1627,36 @@ Total number of CSV files: 9
 | ---: | --- | --- |
 | 1 | `Date` | `int64` |
 | 2 | `Mom` | `float64` |
+
+---
+
+### 10. ff49_sic_codes_current
+
+- **File name:** `Siccodes49.txt`
+- **Source:** Ken French Data Library, "Detail for 49 Industry Portfolios" (SIC code definitions)
+- **Format:** plain text, UTF-8, CRLF line endings, 695 lines, no header row
+- **SHA-256:** `5d0c29b0325078ac3a51829840569af2d12eaed537328f979b6c56447c24827f`
+- **Contents:** 49 industries, 598 SIC ranges; ranges do not overlap. SIC codes outside every range are unassigned (4,946 of 0-9999).
+- **Repository copy:** the ranges are stored in `code/ff49_sic_map.csv`; the raw file is not needed to run the code.
+
+Layout: an industry header line followed by its SIC ranges, separated by blank lines.
+
+```text
+ 1 Agric  Agriculture
+          0100-0199 Agricultural production - crops
+          0200-0299 Agricultural production - livestock
+...
+49 Other  Almost Nothing
+          4950-4959 Sanitary services
+          4990-4991 Cogeneration - SM power producer
+```
+
+| No. | Field | Data Type | Description |
+| ---: | --- | --- | --- |
+| 1 | `industry_number` | `int` | 1-49, from the header line |
+| 2 | `industry_code` | `str` | Short name (e.g. `Agric`); matches the `49_Industry_Portfolios.csv` column names case-insensitively |
+| 3 | `sic_start` | `int` | First SIC code of the range (inclusive) |
+| 4 | `sic_end` | `int` | Last SIC code of the range (inclusive) |
+| 5 | description | `str` | Range description (not used by the code) |
 
 ---
