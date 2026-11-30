@@ -5,7 +5,7 @@ function data = scs_read_table(path, requiredColumns)
     assert(isfile(path), 'SCS:MissingInput', 'Input does not exist: %s', path);
     try
         options = detectImportOptions(path, 'FileType', 'text', ...
-            'VariableNamingRule', 'preserve');
+            'Delimiter', ',', 'VariableNamingRule', 'preserve');
         if nargin >= 2 && ~isempty(requiredColumns)
             sourceNames = options.VariableNames;
             normalizedSource = normalize_names(sourceNames);
@@ -31,6 +31,20 @@ function data = scs_read_table(path, requiredColumns)
     names = data.Properties.VariableNames;
     normalized = normalize_names(names);
     data.Properties.VariableNames = normalized;
+
+    % A numeric column that is empty in the rows MATLAB samples is read as
+    % text; convert it back when every nonblank entry is a number.
+    for i = 1:width(data)
+        values = data{:, i};
+        if iscellstr(values) || isstring(values)
+            text = strtrim(string(values));
+            blank = ismissing(text) | text == "" | lower(text) == "nan";
+            numbers = str2double(text);
+            if any(~blank) && all(isfinite(numbers(~blank)))
+                data.(normalized{i}) = numbers;
+            end
+        end
+    end
 
     if nargin >= 2 && ~isempty(requiredColumns)
         scs_require_columns(data, requiredColumns, path);

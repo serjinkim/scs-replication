@@ -83,8 +83,8 @@ function t = compare_set(id, names, printed, author, ours)
         [~, ka] = ismember(names, author.names);
         [~, ko] = ismember(names, ours.names);
         for i = find(ka > 0 & ko > 0)'
-            correlation(i) = corr(author.returns(ia, ka(i)), ...
-                ours.returns(io, ko(i)));
+            c = corrcoef(author.returns(ia, ka(i)), ours.returns(io, ko(i)));
+            correlation(i) = c(1, 2);
         end
     end
     t.author_ours_daily_corr = correlation;

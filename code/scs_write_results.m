@@ -39,6 +39,13 @@ function scs_write_results(cases, outputRoot, table4)
     if nargin >= 3 && ~isempty(table4)
         writetable(table4, fullfile(outputRoot, 'table_04.csv'));
     end
+
+    % Independent L2 recomputation (scs_l2_check) for every case.
+    ids = fieldnames(cases);
+    checks = cellfun(@(id) cases.(id).model.l2.check, ids, ...
+        'UniformOutput', false);
+    writetable([table(string(ids), 'VariableNames', {'case'}), ...
+        struct2table(vertcat(checks{:}))], fullfile(outputRoot, 'l2_check.csv'));
 end
 
 

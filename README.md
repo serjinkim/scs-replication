@@ -43,6 +43,7 @@ scale fixed at the paper sample). `coverage.csv` lists dates and counts.
 | `table_comparison.csv` | Tables 1--3: printed vs author, paper, combined, new_only |
 | `table4_comparison.csv` | Table 4: printed vs author, paper, post2017_frozen |
 | `sample_comparison.csv` | Selected L2 shrinkage and CV R-squared in each sample |
+| `*/l2_check.csv` | L2 coefficients recomputed without author code: paper formula vs author covariance |
 
 Run `run_scs_author` first so its tables appear in the comparisons. Model
 results are cached and reused only while inputs, settings, and code are
@@ -67,6 +68,13 @@ coefficients are frozen at the split.
 - The released `SCS_L1L2est.m` declares the wrong entry-point name and returns
   before its L1 results are exposed. `code/author_compat/SCS_L1L2est.m` is a
   fixed, documented compatibility copy; `scs-og-code/` is not edited.
+- The released `regcov.m` replaces the sample covariance with
+  `a*tr(S)/n*I + (1-a)*S`, `a = n/(n+T)`, in every estimate. The paper's
+  estimator uses the sample covariance; the appendix discusses this
+  Ledoit--Wolf shrinkage only as an alternative. The weight is about 0.4% for
+  the 50 anomalies but about 20% for the 3,400 WFR interactions. `l2_check.csv`
+  recomputes every L2 estimate independently both ways
+  ([`scs_l2_check.m`](code/scs_l2_check.m)).
 - The released main script does not produce all dual-penalty figures/tables,
   does not construct WFR/nonlinear inputs, and has no complete Table 4 driver.
 - Appendix D's debt-issuance prose conflicts with its displayed inequality;
@@ -88,13 +96,12 @@ coefficients are frozen at the split.
   implemented from Appendix B. The isolated SMB/HML comparison point in
   Figure 2 is not reconstructed because its calibration is not identified by
   the released code or appendix.
-- Managed portfolios are rescaled to the market's standard deviation over
-  the paper sample (paper Section 4.1; Appendix Table 1 uses November
-  1973--December 2017). The released `managed_portfolios_anom_d_50.csv`
-  is instead scaled over each column's full 1963--2017 history, so within
-  the paper sample its column/market volatility ratios range from 0.76 to
-  1.03. Scaling a column changes its L2 penalty weight, so the author-data
-  and rebuilt runs are not expected to match exactly on this account.
+- Managed portfolios are rescaled to the market's standard deviation as in
+  the released author file: each portfolio over all its available days from
+  July 1963 through the sample end, not only the paper sample. The paper says
+  "in-sample", but the author file reproduces every printed mean in Appendix
+  Table 1 within rounding, so its convention is followed. Within the paper
+  sample the resulting volatility ratios range from 0.76 to 1.03.
 - When a firm releases several quarterly reports that become usable on the
   same date, the latest fiscal quarter is used ("latest quarterly report").
   Two reports for the same fiscal quarter at the same date stop the run.
