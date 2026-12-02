@@ -37,7 +37,7 @@ function report = scs_run_author_case(caseId, repoRoot, outputPath)
 
     factorStart = datenum(config.factor_sample_start, 'yyyy-mm-dd');
     sampleEnd = datenum(specification.sample_end, 'yyyy-mm-dd');
-    [factorDates, factorReturns, ~] = load_ff_anomalies( ...
+    [factorDates, factorReturns, ~] = scs_load_ff_anomalies( ...
         dataRoot, specification.daily, factorStart, sampleEnd);
     global ff_factors ff_factors_dates;
     ff_factors = factorReturns;
@@ -109,7 +109,7 @@ function [dates, returns, market, labels, parameters] = load_case( ...
 
     switch char(specification.dataset)
         case 'ff25'
-            [dates, returns, market, data, labels] = load_ff25( ...
+            [dates, returns, market, data, labels] = scs_load_ff25( ...
                 dataRoot, specification.daily, 0, sampleEnd);
             parameters.smb = data.SMB;
             parameters.hml = data.HML;

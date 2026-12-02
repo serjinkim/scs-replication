@@ -46,7 +46,8 @@ function monthly = scs_add_crsp_signals(monthly, ff49Returns, dailySignals)
         end
         complete = all(found, 2);
         if any(complete)
-            window = local(source(complete, :));
+            indices = source(complete, :);
+            window = reshape(local(indices), size(indices));
             finite = all(isfinite(window) & window > -1, 2);
             targets = find(complete);
             logReturnSum(rows(targets(finite))) = ...
