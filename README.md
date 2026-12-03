@@ -49,13 +49,21 @@ models are cached in `models/` folders and reused while inputs, settings and
 code are unchanged. In this main path a missing stock return for a held stock
 stops the run; see "Adjusted samples" for what we did about that.
 
-### Adjusted samples (the version our results use)
+### Adjusted samples
 
 On the full WRDS data the main path stops: on some days a stock held in a
-portfolio has no CRSP daily return. `scs_build_adjusted_returns` builds the
-same portfolios but drops those days, and `run_adjusted_estimates` runs the
-same estimation on the result. After `prepare_scs_inputs` has saved the
-monthly signal panel (it does so before the step that stops):
+portfolio has no CRSP daily return. Two versions handle this:
+
+- `scs_build_adjusted_returns` + `run_adjusted_estimates`: drop every such
+  day (results in `results/adjusted_samples/`).
+- The scripts in `code/extra/` (`build_wfr5_returns`, `build_anomaly_*`):
+  keep a day if, in every portfolio, the stocks without a return carry at
+  most 5% of each leg's (drifted) weight; the leg return is then the return
+  of the stocks we observe. **Our reported raw-data results use this 5%
+  version.**
+
+Both need the monthly signal panel that `prepare_scs_inputs` saves before
+the step that stops. For the first:
 
 ```matlab
 addpath('code')
@@ -68,9 +76,7 @@ scs_build_adjusted_returns(panel, fullfile('data','processed','scratch_work','da
 run_adjusted_estimates()   % -> results/adjusted_samples/{anomaly, wfr_after_1970}
 ```
 
-`data/processed/adjusted_samples/date_exclusions.csv` lists every dropped
-date with the stocks involved, and `coverage.csv` there gives the count per
-dataset and sample. The rules are in "Source discrepancies" below.
+For the 5% version see `code/extra/README.md`.
 
 `code/extra/` has the one-off side analyses (WFR with a 5% screen, anomaly
 extensions, weight coverage, Overleaf table export); see its README.
@@ -207,25 +213,24 @@ Our data construction choices (the paper does not pin these down):
   blank `available_date` and for duplicate rows are in
   [`data/README.md`](data/README.md).
 
-Adjusted samples (what our raw-data results use, see above):
+Missing returns (what our raw-data results use, see "Adjusted samples"):
 
 - On some days a stock held in a portfolio has no CRSP daily return
   (delisting, halts, missing data). The paper doesn't say how this was
-  handled, and the author file has no gaps. We drop such a day for every
-  portfolio in that family (anomalies or WFR) instead of filling the return
-  with zero. Holdings keep drifting with the returns we do observe. Days
-  where some portfolio in the set is undefined, or where the CRSP index has a
-  date with no stock data, are dropped too. The dropped dates, the reason
-  and the stocks involved are in `date_exclusions.csv`; the counts per
-  sample are in `coverage.csv` (`excluded_dates`).
-- The WFR samples (80 and 3,400) start in the first month from January 1971
-  on with complete returns, not September 1964 (80) / September 1968
-  (3,400). The WRDS ratios start in 1970, so the full WFR set can't be built
-  for the earlier years. The WFR paper-period sample is called
-  `later_through_2017`.
+  handled, and the author file has no gaps. We keep a day only if, in every
+  portfolio of the set, stocks without a return carry at most 5% of each
+  leg's weight, and compute the leg return from the observed stocks.
+  Retained days through 2017: WFR80 87%, WFR3400 70%, anomaly 50 50%,
+  anomaly 1375 34%.
+- Early Compustat data often miss operating cash flow, so F-score is missing
+  for many firms and the anomaly portfolios fail the 5% rule more often.
+  Without F-score (49 signals) 83% of 1973-2017 days are kept. We report
+  both, and a matched sample (July 1988 on) where both versions pass.
+- The WFR samples start in January 1971, not September 1964 (80) /
+  September 1968 (3,400). The WRDS ratios start in 1970, so the full WFR
+  set can't be built for the earlier years.
 - Portfolios are scaled as above, using only the dates kept (through
-  December 2017 for the paper and frozen samples; for WFR, from the 1971
-  start).
+  December 2017 for the paper and frozen samples).
 
 Running the code:
 
