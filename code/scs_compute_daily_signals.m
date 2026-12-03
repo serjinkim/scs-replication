@@ -55,13 +55,21 @@ function signals = scs_compute_daily_signals( ...
 
     accumulated = table();
     chunkNumber = 0;
+    duplicateCount = 0;
+    previous = table();
     while hasdata(store)
         chunk = read(store);
         chunkNumber = chunkNumber + 1;
+        if isempty(chunk)
+            continue
+        end
         names = matlab.lang.makeValidName(lower(chunk.Properties.VariableNames), ...
             'ReplacementStyle', 'underscore');
         chunk.Properties.VariableNames = names;
         chunk.date = scs_parse_date(chunk.dlycaldt, 'DlyCalDt');
+        chunk = chunk(:, {'permno', 'date', 'dlyret'});
+        [chunk, previous, removed] = collapse_repeated_dates(chunk, previous, dailyPath);
+        duplicateCount = duplicateCount + removed;
         [foundFactor, factorRow] = ismember(chunk.date, factors.date);
         [foundIndex, indexRow] = ismember(chunk.date, indexes.date);
         good = foundFactor & foundIndex & isfinite(chunk.dlyret) ...
@@ -109,17 +117,53 @@ function signals = scs_compute_daily_signals( ...
             accumulated = consolidate(accumulated);
         end
     end
+    fprintf('CRSP daily: collapsed %d matching repeated rows across %d batches.\n', ...
+        duplicateCount, chunkNumber);
     accumulated = consolidate(accumulated);
+    disp('Computing rolling daily signals from consolidated monthly statistics.');
     signals = rolling_signals(accumulated);
     save(cachePath, 'accumulated', 'signals', 'signature', '-v7.3');
 end
 
 
+function [chunk, previous, removed] = collapse_repeated_dates(chunk, previous, path)
+    hasPrevious = ~isempty(previous);
+    if hasPrevious
+        chunk = [previous; chunk];
+    end
+    previous = chunk(end, :);
+    current = (2:height(chunk))';
+    before = current - 1;
+    sameSecurity = chunk.permno(current) == chunk.permno(before);
+    descending = chunk.permno(current) < chunk.permno(before) ...
+        | (sameSecurity & chunk.date(current) < chunk.date(before));
+    assert(~any(descending), 'SCS:UnsortedCRSPDaily', ...
+        'Expected %s to be ordered by PERMNO and DlyCalDt.', path);
+    repeated = current(sameSecurity & chunk.date(current) == chunk.date(before));
+    value = chunk.dlyret(repeated);
+    prior = chunk.dlyret(repeated - 1);
+    conflict = find(~(value == prior | (isnan(value) & isnan(prior))), 1);
+    if ~isempty(conflict)
+        row = repeated(conflict);
+        error('SCS:ConflictingCRSPDaily', ...
+            'Conflicting returns for PERMNO %d on %s in %s.', ...
+            chunk.permno(row), char(string(chunk.date(row), 'yyyy-MM-dd')), path);
+    end
+    removed = numel(repeated);
+    chunk(repeated, :) = [];
+    if hasPrevious
+        chunk(1, :) = [];
+    end
+end
+
+
 function write_daily_chunks(root, chunkNumber, permno, date, ret, monthValue)
-    uniqueMonths = unique(monthValue);
-    for i = 1:numel(uniqueMonths)
-        selected = monthValue == uniqueMonths(i);
-        monthKey = datestr(uniqueMonths(i), 'yyyymm');
+    [sortedMonths, order] = sort(monthValue);
+    first = find([true; sortedMonths(2:end) ~= sortedMonths(1:end-1)]);
+    last = [first(2:end) - 1; numel(sortedMonths)];
+    for i = 1:numel(first)
+        selected = order(first(i):last(i));
+        monthKey = datestr(sortedMonths(first(i)), 'yyyymm');
         path = fullfile(root, sprintf('%s_chunk_%05d.mat', ...
             monthKey, chunkNumber));
         daily = table(permno(selected), date(selected), ret(selected), ...
@@ -158,25 +202,27 @@ function signals = rolling_signals(statistics)
     signals = statistics(:, {'permno', 'month'});
     signals.ivol = nan(height(statistics), 1);
     signals.betaarb = nan(height(statistics), 1);
+    monthKey = 12 * year(statistics.month) + month(statistics.month);
+    values = statistics{:, 3:end};
     [~, first] = unique(statistics.permno, 'stable');
     first = [first; height(statistics) + 1];
     for company = 1:(numel(first) - 1)
         rows = first(company):(first(company + 1) - 1);
-        local = statistics(rows, :);
-        for t = 1:height(local)
-            formation = local.month(t);
-            ivolWindow = local.month >= dateshift(formation - calmonths(3), ...
-                'end', 'month') & local.month < formation;
+        localMonths = monthKey(rows);
+        localValues = values(rows, :);
+        for t = 1:numel(rows)
+            formation = localMonths(t);
+            earlier = localMonths < formation;
+            ivolWindow = localMonths >= formation - 3 & earlier;
             if sum(ivolWindow) == 3
-                sufficient = sum(local{ivolWindow, 3:end}, 1);
+                sufficient = sum(localValues(ivolWindow, :), 1);
                 signals.ivol(rows(t)) = residual_volatility(sufficient);
             end
 
-            betaWindow = local.month >= dateshift(formation - calmonths(60), ...
-                'end', 'month') & local.month < formation;
+            betaWindow = localMonths >= formation - 60 & earlier;
             represented = sum(betaWindow);
             if represented >= 36
-                sufficient = sum(local{betaWindow, 3:end}, 1);
+                sufficient = sum(localValues(betaWindow, :), 1);
                 signals.betaarb(rows(t)) = market_beta(sufficient);
             end
         end

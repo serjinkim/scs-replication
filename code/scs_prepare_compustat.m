@@ -20,6 +20,22 @@ function [annual, quarterly] = scs_prepare_compustat( ...
     annualRaw = add_annual_signals(annualRaw);
     annual = scs_apply_ccm_links(annualRaw, links, 'datadate', config.ccm);
     annual.info_year = double(annual.fyear);
+    annual = sortrows(annual, {'permno', 'info_year', 'datadate'});
+    key = findgroups(annual.permno, annual.info_year);
+    counts = accumarray(key, 1);
+    repeated = counts(key) > 1;
+    if any(repeated)
+        eligible = ~repeated | year(annual.datadate) <= annual.info_year;
+        annual = annual(eligible, :);
+        tied = findgroups(annual.permno, annual.info_year, annual.datadate);
+        assert(all(accumarray(tied, 1) == 1), 'SCS:AmbiguousAnnualDate', ...
+            'Compustat reports are tied on PERMNO, information year, and fiscal date.');
+        [~, last] = unique(annual(:, {'permno', 'info_year'}), 'rows', 'last');
+        annual = annual(sort(last), :);
+        fprintf(['Compustat annual: resolved %d repeated security-year keys ' ...
+            'using the latest fiscal date through December of the information year.\n'], ...
+            nnz(counts > 1));
+    end
 
     quarterlyRaw = scs_read_table(quarterlyPath, {'gvkey', 'datadate', ...
         'rdq', 'fyearq', 'fqtr', 'consol', 'indfmt', 'datafmt', 'curcdq', 'ibq', ...
@@ -56,7 +72,7 @@ function data = add_annual_signals(data)
     previousYear = scs_group_lag(yearKey, group, 1, yearKey);
     consecutive = double(data.fyear) - previousYear == 1;
     variables = {'at', 'act', 'che', 'lct', 'dlc', 'txp', 'dp', 'ib', ...
-        'dltt', 'revt', 'sale', 'ppegt', 'invt', 'capx', 'rect', 'aco', ...
+        'dltt', 'cogs', 'revt', 'sale', 'ppegt', 'invt', 'capx', 'rect', 'aco', ...
         'ap', 'lco'};
     lag = struct();
     for i = 1:numel(variables)
@@ -139,11 +155,21 @@ function data = add_quarterly_signals(data)
     quarterKey = 4 * double(data.fyearq) + double(data.fqtr);
     data.beq = ff_book_equity(data.seqq, data.ceqq, data.pstkq, ...
         data.atq - data.ltq, data.txditcq, data.pstkrq, nan);
-    ibLag4 = scs_group_lag(double(data.ibq), groups, 4, quarterKey);
-    change = double(data.ibq) - ibLag4;
+    % Fiscal year-end changes can reuse a quarter label for distinct reports.
+    % Keep both accounting reports, but require an unambiguous SUE window.
+    keyGroups = findgroups(groups, quarterKey);
+    keyCounts = accumarray(keyGroups, 1);
+    unambiguousRows = find(keyCounts(keyGroups) == 1);
+    fprintf('Compustat SUE: %d ambiguous fiscal quarter keys across %d issuers.\n', ...
+        sum(keyCounts > 1), numel(unique(groups(keyCounts(keyGroups) > 1))));
+    groups = groups(unambiguousRows);
+    quarterKey = quarterKey(unambiguousRows);
+    earnings = double(data.ibq(unambiguousRows));
+    ibLag4 = scs_group_lag(earnings, groups, 4, quarterKey);
+    change = earnings - ibLag4;
     data.sue = nan(height(data), 1);
     [~, first] = unique(groups, 'stable');
-    first = [first; height(data) + 1];
+    first = [first; numel(groups) + 1];
     for company = 1:(numel(first) - 1)
         rows = first(company):(first(company + 1) - 1);
         local = change(rows);
@@ -153,7 +179,7 @@ function data = add_quarterly_signals(data)
             if all(found)
                 history = local(source);
                 if all(isfinite(history)) && std(history) > 0
-                    data.sue(rows(t)) = local(t) / std(history);
+                    data.sue(unambiguousRows(rows(t))) = local(t) / std(history);
                 end
             end
         end

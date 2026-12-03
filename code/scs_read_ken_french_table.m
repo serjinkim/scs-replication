@@ -70,14 +70,13 @@ function data = scs_read_ken_french_table(path, frequency, expectedColumns)
     numeric(numeric == -99.99 | numeric == -999) = nan;
     assert(all(isfinite(numeric(:, 1))), 'SCS:KenFrenchDateMissing', ...
         'The selected table in %s contains a missing date.', path);
-    data = array2table(numeric, 'VariableNames', names);
+    dateTokens = string(round(numeric(:, 1)));
     if strcmp(frequency, 'daily')
-        data.date = datetime(string(round(data{:, 1})), ...
-            'InputFormat', 'yyyyMMdd');
+        dates = datetime(dateTokens, 'InputFormat', 'yyyyMMdd');
     else
-        data.date = dateshift(datetime(string(round(data{:, 1})), ...
+        dates = dateshift(datetime(dateTokens, ...
             'InputFormat', 'yyyyMM'), 'end', 'month');
     end
-    data(:, 1) = [];
-    data = movevars(data, 'date', 'Before', 1);
+    data = array2table(numeric(:, 2:end), 'VariableNames', names(2:end));
+    data = addvars(data, dates, 'Before', 1, 'NewVariableNames', 'date');
 end

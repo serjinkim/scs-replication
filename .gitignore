@@ -20,3 +20,8 @@ codegen/
 
 # Generated replication outputs
 /results/
+
+# Local replication and delivery artifacts
+/outputs/
+/work/
+/SCS-local-delivery/

@@ -9,6 +9,24 @@ function report = scs_prepare_ff25_inputs(ff25Path, factorPath, outputRoot, conf
         'Keys', 'date');
     portfolioNames = setdiff(ff25.Properties.VariableNames, {'date'}, 'stable');
     excess = joined{:, portfolioNames} / 100 - joined.rf / 100;
+    [row, column] = find(~isfinite(excess));
+    assert(isempty(row) || (isscalar(row) ...
+        && joined.date(row) == datetime(1933, 8, 4) ...
+        && strcmp(portfolioNames{column}, matlab.lang.makeValidName('small lobm')) ...
+        && isfinite(joined.rf(row))), ...
+        'SCS:UnexpectedFF25MissingReturn', ...
+        'Unexpected missing daily FF25 or risk-free return in %s or %s.', ...
+        ff25Path, factorPath);
+    exclusions = struct('date', {}, 'affected_series', {}, 'reason', {});
+    if ~isempty(row)
+        exclusions = struct('date', '1933-08-04', ...
+            'affected_series', 'All 25 FF25 portfolios (missing: SMALL LoBM)', ...
+            'reason', ['Ken French value-weighted daily CSV marks SMALL LoBM ' ...
+                'missing (-99.99); complete-case deletion preserves a common sample.']);
+        fprintf('FF25 excluded %s: %s\n', exclusions.date, exclusions.reason);
+        joined(row, :) = [];
+        excess(row, :) = [];
+    end
     rme = joined.mkt_rf / 100;
     reEw = zeros(size(rme));
     paperEnd = datetime(config.paper_end, 'InputFormat', 'yyyy-MM-dd');
@@ -37,6 +55,7 @@ function report = scs_prepare_ff25_inputs(ff25Path, factorPath, outputRoot, conf
     report.first_date = char(string(min(joined.date), 'yyyy-MM-dd'));
     report.last_date = char(string(max(joined.date), 'yyyy-MM-dd'));
     report.assets = numel(portfolioNames);
+    report.excluded_trading_dates = exclusions;
 end
 
 

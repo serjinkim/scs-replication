@@ -133,7 +133,10 @@ function [normalized, valid] = normalize_derived(raw, available)
         valid = false;
         return
     end
-    centered = raw(available) - mean(raw(available));
+    values = raw(available);
+    % Remove the common level first so an exactly constant column stays zero.
+    shifted = values - values(1);
+    centered = shifted - mean(shifted);
     gross = sum(abs(centered));
     if ~(isfinite(gross) && gross > 0)
         valid = false;

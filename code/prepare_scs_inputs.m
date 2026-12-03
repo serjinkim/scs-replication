@@ -40,13 +40,38 @@ function report = prepare_scs_inputs(dataRoot, outputRoot)
     dailySignals = scs_compute_daily_signals(paths.crsp_daily, ...
         paths.ff3_daily, paths.crsp_daily_indexes, workRoot, ...
         config.cache_version);
-    monthly = scs_prepare_crsp_monthly(paths.crsp_monthly, ...
-        paths.crsp_security_info, sicMap);
-    ff49 = scs_read_ken_french_table(paths.ff49_monthly, 'monthly', ...
-        {'Agric', 'Food', 'Other'});
-    monthly = scs_add_crsp_signals(monthly, ff49, dailySignals);
-    [annual, quarterly] = scs_prepare_compustat( ...
-        paths.compustat_annual, paths.compustat_quarterly, paths.ccm, config);
+    monthlyKey = scs_cache_key({paths.crsp_monthly, paths.crsp_security_info, ...
+        paths.ff49_monthly, paths.compustat_annual, paths.compustat_quarterly, ...
+        paths.ccm, paths.crsp_daily, paths.crsp_daily_indexes, paths.ff3_daily, ...
+        fullfile(repoRoot, 'code', 'ff49_sic_map.csv')}, ...
+        struct('stage', 'monthly_components', 'config', config));
+    monthlyCache = fullfile(workRoot, 'monthly_components.mat');
+    useMonthlyCache = false;
+    if isfile(monthlyCache)
+        cached = load(monthlyCache, 'monthlyKey');
+        useMonthlyCache = isfield(cached, 'monthlyKey') ...
+            && isequaln(cached.monthlyKey, monthlyKey);
+    end
+    if useMonthlyCache
+        cached = load(monthlyCache, 'monthly', 'annual', 'quarterly');
+        monthly = cached.monthly;
+        annual = cached.annual;
+        quarterly = cached.quarterly;
+        clear cached
+        disp('Reused the verified monthly components checkpoint.');
+    else
+        monthly = scs_prepare_crsp_monthly(paths.crsp_monthly, ...
+            paths.crsp_security_info, sicMap);
+        ff49 = scs_read_ken_french_table(paths.ff49_monthly, 'monthly', ...
+            {'Agric', 'Food', 'Other'});
+        monthly = scs_add_crsp_signals(monthly, ff49, dailySignals);
+        [annual, quarterly] = scs_prepare_compustat( ...
+            paths.compustat_annual, paths.compustat_quarterly, paths.ccm, config);
+        temporaryCache = [tempname(workRoot) '.mat'];
+        save(temporaryCache, 'monthlyKey', 'monthly', 'annual', 'quarterly', '-v7.3');
+        movefile(temporaryCache, monthlyCache, 'f');
+        disp('Saved the monthly components checkpoint.');
+    end
     panel = scs_build_monthly_signal_panel(monthly, annual, quarterly, ...
         paths.financial_ratios, paths.short_interest, config);
     save(fullfile(workRoot, 'monthly_signal_panel.mat'), 'panel', '-v7.3');
@@ -54,7 +79,7 @@ function report = prepare_scs_inputs(dataRoot, outputRoot)
     managed = scs_build_managed_returns(panel, ...
         fullfile(workRoot, 'daily_chunks'), paths.crsp_daily_indexes, ...
         paths.ff3_daily, outputRoot, config);
-    coverage = write_coverage(outputRoot, config);
+    coverage = write_coverage(outputRoot, config, ff25Report);
 
     report = struct();
     report.schema_version = 1;
@@ -75,7 +100,7 @@ function report = prepare_scs_inputs(dataRoot, outputRoot)
 end
 
 
-function coverage = write_coverage(outputRoot, config)
+function coverage = write_coverage(outputRoot, config, ff25Report)
     datasets = {'ff25', 'anomaly50', 'wfr80', 'anomaly1375', 'wfr3400'};
     variants = {'paper', 'frozen_extended', 'combined'};
     rows = cell(numel(datasets) * numel(variants), 1);
@@ -102,5 +127,15 @@ function coverage = write_coverage(outputRoot, config)
         end
     end
     coverage = vertcat(rows{:});
+    coverage.excluded_date = strings(height(coverage), 1);
+    coverage.excluded_series = strings(height(coverage), 1);
+    coverage.exclusion_reason = strings(height(coverage), 1);
+    if ~isempty(ff25Report.excluded_trading_dates)
+        exclusion = ff25Report.excluded_trading_dates;
+        ff25Rows = coverage.dataset == "ff25";
+        coverage.excluded_date(ff25Rows) = string(exclusion.date);
+        coverage.excluded_series(ff25Rows) = string(exclusion.affected_series);
+        coverage.exclusion_reason(ff25Rows) = string(exclusion.reason);
+    end
     writetable(coverage, fullfile(outputRoot, 'coverage.csv'));
 end
