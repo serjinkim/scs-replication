@@ -1,6 +1,7 @@
 function left = scs_asof_join(left, right, leftDate, rightDate, ...
         variables, prefix, enforceSourceEnd)
-%SCS_ASOF_JOIN Attach the latest available PERMNO observation by date.
+% For each left row, attach the latest right row of the same permno dated
+% on or before the left date. Optionally leave rows after the source end empty.
 
     if nargin < 7
         enforceSourceEnd = false;
@@ -15,15 +16,13 @@ function left = scs_asof_join(left, right, leftDate, rightDate, ...
     leftDates = left.(leftDate);
     rightDates = right.(rightDate);
     assert(~any(ismissing(leftDates)) && ~any(ismissing(rightDates)), ...
-        'SCS:MissingAsOfDate', ...
-        'As-of join keys must have nonmissing dates.');
+        'missing dates in as-of join keys');
     rightGroups = findgroups(right.permno, rightDates);
     rightCounts = splitapply(@numel, right.permno, rightGroups);
-    assert(all(rightCounts == 1), 'SCS:DuplicateAsOfSource', ...
-        'As-of source contains duplicate PERMNO-date keys.');
+    assert(all(rightCounts == 1), ...
+        'duplicate permno-date rows in as-of source');
     availableDates = rightDates(~ismissing(rightDates));
-    assert(~isempty(availableDates), 'SCS:EmptyAsOfSource', ...
-        'The right-hand as-of source has no valid dates.');
+    assert(~isempty(availableDates), 'as-of source has no dates');
     sourceEnd = max(availableDates);
     matchedRight = zeros(height(left), 1);
     leftFirst = find([true; left.permno(2:end) ~= left.permno(1:end-1)]);

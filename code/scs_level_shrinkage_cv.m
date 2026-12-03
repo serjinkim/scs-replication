@@ -1,8 +1,8 @@
 function output = scs_level_shrinkage_cv(dates, returns, market, kfold, freq)
-%SCS_LEVEL_SHRINKAGE_CV P&S eta=1 proportional-shrinkage comparison.
+% Pastor-Stambaugh (eta = 1) level shrinkage curve for Figure 4.
 %
-% Appendix B gives b = (1/(1+gamma))*Sigma^{-1}*mu. The horizontal
-% coordinate is the prior root expected squared Sharpe ratio.
+% Appendix B: b = (1/(1+gamma))*Sigma^{-1}*mu. x-axis is the prior root
+% expected squared Sharpe ratio.
 
     r = demarket(returns, market);
     [T, n] = size(r);

@@ -1,4 +1,7 @@
 function finish_anomaly_extension()
+% Post-2017 coverage for the anomaly extension and the frozen OOS R2 on dates
+% where both anomaly50 and anomaly49 pass. Needs components_50/49.mat
+% (build_anomaly_extension) and outputs/anomaly-fscore/matched_dates.csv
 base=fileparts(fileparts(fileparts(mfilename('fullpath'))));
 root=fullfile(base,'outputs','anomaly-extension');
 repo='.';
@@ -16,6 +19,7 @@ d=table(string(dates,'yyyy-MM-dd'),marketOK,a.baseShare,b.baseShare,a.expandedSh
 d.matched_50=marketOK & d.anomaly50<=.05+1e-12 & d.anomaly49<=.05+1e-12;
 d.matched_1375=marketOK & d.anomaly1375<=.05+1e-12 & d.anomaly1323<=.05+1e-12;
 old=readtable(fullfile(base,'outputs','anomaly-fscore','matched_dates.csv'),'TextType','string','DatetimeType','text');
+% pre-2018 dates must match the earlier matched run
 assert(isequal(d.date(train),old.date));
 assert(isequal(d.matched_50(train),logical(old.match_50_49)) && isequal(d.matched_1375(train),logical(old.match_1375_1323)));
 writetable(d,fullfile(root,'coverage_by_date.csv'));
@@ -29,7 +33,7 @@ for id=["anomaly50","anomaly49","anomaly1375","anomaly1323","matched_50","matche
     end
 end
 writetable(coverage,fullfile(root,'coverage.csv'));
-fprintf('EXTENSION COVERAGE COMPLETE.\n');
+fprintf('extension coverage written\n');
 keep=d.matched_50;
 for n=[50,49]
     if n==50, data=a; else, data=b; end

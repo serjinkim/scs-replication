@@ -1,3 +1,5 @@
+# Coverage of the managed portfolio CSVs in data/processed/managed_portfolios.
+# Writes outputs/available-samples/coverage.csv and preparation_manifest.json.
 import csv
 import json
 from datetime import datetime

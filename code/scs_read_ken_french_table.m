@@ -1,9 +1,7 @@
 function data = scs_read_ken_french_table(path, frequency, expectedColumns)
-%SCS_READ_KEN_FRENCH_TABLE Read the first matching numeric table in a CSV.
-%
-% Ken French downloads contain prose and several tables in one file. This
-% reader selects the first contiguous daily or monthly table whose header
-% contains every requested column.
+% Read a Ken French CSV. These files have text and several tables in one
+% file; take the first daily/monthly table whose header has all of
+% expectedColumns. -99.99 and -999 are set to NaN.
 
     path = char(path);
     frequency = char(frequency);
@@ -23,8 +21,7 @@ function data = scs_read_ken_french_table(path, frequency, expectedColumns)
             break
         end
     end
-    assert(~isempty(headerIndex), 'SCS:KenFrenchHeaderMissing', ...
-        'Could not find the requested table in %s.', path);
+    assert(~isempty(headerIndex), 'table header not found in %s', path);
 
     rows = {};
     for i = (headerIndex + 1):numel(lines)
@@ -42,8 +39,7 @@ function data = scs_read_ken_french_table(path, frequency, expectedColumns)
         elseif strcmp(frequency, 'monthly')
             validDate = strlength(dateToken) == 6;
         else
-            error('SCS:InvalidFrequency', ...
-                'Ken French frequency must be daily or monthly.');
+            error('frequency must be daily or monthly');
         end
         if ~validDate
             if ~isempty(rows)
@@ -51,12 +47,11 @@ function data = scs_read_ken_french_table(path, frequency, expectedColumns)
             end
             continue
         end
-        assert(numel(cells) == numel(header), 'SCS:KenFrenchWidthMismatch', ...
-            'Unexpected column count in %s at text line %d.', path, i);
-        rows(end + 1, :) = cellstr(cells(:)'); %#ok<AGROW>
+        assert(numel(cells) == numel(header), ...
+            'wrong number of columns in %s, line %d', path, i);
+        rows(end + 1, :) = cellstr(cells(:)');
     end
-    assert(~isempty(rows), 'SCS:KenFrenchTableEmpty', ...
-        'No numeric rows were found in %s.', path);
+    assert(~isempty(rows), 'no data rows in %s', path);
 
     names = header;
     if isempty(names{1})
@@ -65,11 +60,9 @@ function data = scs_read_ken_french_table(path, frequency, expectedColumns)
     names = matlab.lang.makeUniqueStrings(matlab.lang.makeValidName( ...
         lower(names), 'ReplacementStyle', 'underscore'));
     numeric = str2double(string(rows));
-    assert(all(isfinite(numeric(:))), 'SCS:KenFrenchNonNumeric', ...
-        'The selected table in %s contains nonnumeric cells.', path);
+    assert(all(isfinite(numeric(:))), 'nonnumeric cells in %s', path);
     numeric(numeric == -99.99 | numeric == -999) = nan;
-    assert(all(isfinite(numeric(:, 1))), 'SCS:KenFrenchDateMissing', ...
-        'The selected table in %s contains a missing date.', path);
+    assert(all(isfinite(numeric(:, 1))), 'missing date in %s', path);
     dateTokens = string(round(numeric(:, 1)));
     if strcmp(frequency, 'daily')
         dates = datetime(dateTokens, 'InputFormat', 'yyyyMMdd');

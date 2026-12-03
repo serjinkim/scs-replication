@@ -1,5 +1,6 @@
 function summary = run_scs_author(outputRoot)
-%RUN_SCS_AUTHOR Run bundled author-data cases without external raw data.
+% Run the FF25 and 50-anomaly cases on the authors' released data
+% (no WRDS data needed).
 
     repoRoot = fileparts(fileparts(mfilename('fullpath')));
     addpath(fullfile(repoRoot, 'code'));
@@ -47,7 +48,7 @@ function summary = run_scs_author(outputRoot)
     summary = vertcat(rows{:});
     writetable(summary, fullfile(outputRoot, 'summary.csv'));
 
-    % Figures 1-4, Table 1, and the anomaly row of Table 4 from the released
+    % Figures 1-4, Table 1 and the anomaly row of Table 4 from the released
     % data, compared with the printed values.
     cases = struct();
     for i = 1:numel(config.author_cases)
@@ -71,8 +72,8 @@ end
 
 function table4 = author_table4(repoRoot, outputRoot, config)
 % Table 4 (train through 2004, test 2005-2017) on the released 50
-% anomalies. Dates with a missing factor are dropped, as in the author's
-% load_managed_portfolios.
+% anomalies. Dates with a missing factor are dropped, like the authors'
+% load_managed_portfolios does.
     dataRoot = fullfile(repoRoot, 'scs-og-code', 'Data');
     path = fullfile(outputRoot, 'managed_portfolios_anomaly50_author.csv');
     if ~isfile(path)  % written once so cached Table 4 models stay valid

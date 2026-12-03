@@ -1,5 +1,5 @@
 function values = scs_parse_date(values, label)
-%SCS_PARSE_DATE Parse WRDS/Ken French date values without guessing silently.
+% Parse WRDS / Ken French dates (tries a few fixed formats).
 
     if nargin < 2
         label = 'date';
@@ -22,15 +22,13 @@ function values = scs_parse_date(values, label)
                 'InputFormat', formats{i});
             parsed(remaining) = candidate;
         catch
-            % Try the next declared format.
+            % try the next format
         end
     end
     bad = isnat(parsed) & ~ismissing(textValues) & textValues ~= "";
     if any(bad)
         example = textValues(find(bad, 1));
-        error('SCS:UnparsedDate', ...
-            'Could not parse %s value %s using a declared date format.', ...
-            label, example);
+        error('could not parse %s value %s', label, example);
     end
     values = parsed;
 end

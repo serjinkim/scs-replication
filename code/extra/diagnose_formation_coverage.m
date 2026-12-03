@@ -1,10 +1,14 @@
 function diagnose_formation_coverage()
+% For each day Nov 1973 - Dec 2017, list the anomaly portfolios (50 and 1375) that
+% are undefined: invalid at formation or with an empty long/short leg.
+% Needs work/coverage-observed/ and monthly_signal_panel.mat;
+% writes work/formation-cause-detail.csv
 repo='.';
 base='.';
 addpath(fullfile(repo,'code'));
 cfg=scs_config();
 source=fullfile(base,'work','coverage-observed');
-while ~isfile(fullfile(source,'ready.txt')), pause(10); end
+assert(isfile(fullfile(source,'ready.txt')),'run extract_observed.py first');
 state=load(fullfile(repo,'data','processed','scratch_work','monthly_signal_panel.mat'),'panel');
 panel=state.panel;
 clear state
@@ -95,7 +99,7 @@ for m=1:numel(months)
     end
     stats{m}=vertcat(detail{:});
     if mod(m,48)==0 || m==numel(months)
-        fprintf('Diagnosed %d of %d months.\n',m,numel(months));
+        fprintf('%d of %d months\n',m,numel(months));
     end
 end
 writetable(vertcat(stats{:}),fullfile(base,'work','formation-cause-detail.csv'));

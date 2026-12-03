@@ -1,9 +1,8 @@
 function report = scs_run_author_case(caseId, repoRoot, outputPath)
-%SCS_RUN_AUTHOR_CASE Run one instrumented author L1/L2 benchmark.
-%
-% Results from this driver are patched-author-code results. The compatibility
-% build changes no estimator or cross-validation call, but it repairs the
-% entry-point name, exposes computed outputs, and honors the plotting flag.
+% Run one author L1/L2 case on the released data, using our patched copy
+% of SCS_L1L2est (code/author_compat). The patch keeps the estimation and CV
+% calls as they are; it fixes the function name, returns more outputs, and
+% skips plots when plot flags are off.
 
     if nargin < 1 || isempty(caseId)
         caseId = 'ff25_daily_l1l2_raw';
@@ -11,27 +10,25 @@ function report = scs_run_author_case(caseId, repoRoot, outputPath)
     if nargin < 2 || isempty(repoRoot)
         repoRoot = pwd;
     end
-    repoRoot = canonical_directory(repoRoot);
+    repoRoot = full_dir(repoRoot);
 
     config = scs_config();
     specification = find_case(config.author_cases, caseId);
     compatRoot = fullfile(repoRoot, 'code', 'author_compat');
     assert(isfile(fullfile(compatRoot, 'SCS_L1L2est.m')), ...
-        'SCS:MissingAuthorCompatibilityFile', ...
-        'Missing audited compatibility file under code/author_compat.');
+        'missing code/author_compat/SCS_L1L2est.m');
 
     authorRoot = fullfile(repoRoot, 'scs-og-code');
     dataRoot = [fullfile(authorRoot, 'Data') filesep];
     addpath(authorRoot, '-begin');
-    cleanupAuthorPath = onCleanup(@() rmpath(authorRoot)); %#ok<NASGU>
+    cleanupAuthorPath = onCleanup(@() rmpath(authorRoot));
     addpath(compatRoot, '-begin');
-    cleanupCompatPath = onCleanup(@() rmpath(compatRoot)); %#ok<NASGU>
+    cleanupCompatPath = onCleanup(@() rmpath(compatRoot));
 
     expectedEntrypoint = fullfile(compatRoot, 'SCS_L1L2est.m');
     resolvedEntrypoint = which('SCS_L1L2est');
     assert(strcmp(resolvedEntrypoint, expectedEntrypoint), ...
-        'SCS:WrongL1L2Entrypoint', ...
-        'Expected %s, but MATLAB resolved %s.', ...
+        'wrong SCS_L1L2est on the path: expected %s, got %s', ...
         expectedEntrypoint, resolvedEntrypoint);
     rng('default');
 
@@ -54,7 +51,6 @@ function report = scs_run_author_case(caseId, repoRoot, outputPath)
     runtimeSeconds = toc(timer);
 
     report = struct();
-    report.schema_version = 1;
     report.case_id = specification.id;
     report.result_status = 'patched_author_code';
     report.git_commit = current_git_commit(repoRoot);
@@ -83,7 +79,7 @@ function report = scs_run_author_case(caseId, repoRoot, outputPath)
     end
     if ~isempty(outputPath)
         write_json(outputPath, report);
-        fprintf('Patched author L1/L2 benchmark written to %s\n', outputPath);
+        fprintf('author case saved: %s\n', outputPath);
     end
 end
 
@@ -91,15 +87,12 @@ end
 function specification = find_case(cases, caseId)
     identifiers = {cases.id};
     index = find(strcmp(identifiers, char(caseId)), 1);
-    assert(~isempty(index), 'SCS:UnknownBenchmarkCase', ...
-        'Unknown author benchmark case: %s', char(caseId));
+    assert(~isempty(index), 'unknown author case %s', char(caseId));
     specification = cases(index);
     assert(strcmp(specification.estimator, 'SCS_L1L2est'), ...
-        'SCS:UnsupportedEstimator', ...
-        'This driver only runs patched author L1/L2 cases.');
+        'only SCS_L1L2est cases can be run here');
     assert(strcmp(specification.status, 'patched_author_code'), ...
-        'SCS:IncorrectResultStatus', ...
-        'L1/L2 cases must be labeled patched_author_code.');
+        'L1/L2 case status should be patched_author_code');
 end
 
 
@@ -127,7 +120,7 @@ function [dates, returns, market, labels, parameters] = load_case( ...
                 {'rX_', 'r2_', 'r3_'});
             parameters.L1_truncPath = true;
         otherwise
-            error('SCS:UnknownDataset', 'Unknown benchmark dataset: %s', ...
+            error('unknown dataset %s', ...
                 char(specification.dataset));
     end
 end
@@ -151,34 +144,34 @@ end
 
 
 function validate_inputs(dates, returns, market, labels, specification)
-    assert(size(dates, 2) == 1, 'SCS:InvalidDates', ...
-        'Dates must be a column vector.');
-    assert(all(diff(dates) > 0), 'SCS:NonUniqueDates', ...
-        'Dates must be strictly increasing and unique.');
+    assert(size(dates, 2) == 1, ...
+        'dates should be a column vector');
+    assert(all(diff(dates) > 0), ...
+        'dates should be strictly increasing');
     assert(size(returns, 1) == numel(dates), ...
-        'SCS:ReturnDateMismatch', 'Return rows do not match dates.');
-    assert(numel(market) == numel(dates), 'SCS:MarketDateMismatch', ...
-        'Market rows do not match dates.');
+        'returns and dates have different lengths');
+    assert(numel(market) == numel(dates), ...
+        'market and dates have different lengths');
     assert(numel(dates) == specification.expected_rows, ...
-        'SCS:UnexpectedRowCount', 'Expected %d rows, found %d.', ...
+        'expected %d rows, got %d', ...
         specification.expected_rows, numel(dates));
     assert(size(returns, 2) == specification.expected_assets, ...
-        'SCS:UnexpectedAssetCount', 'Expected %d assets, found %d.', ...
+        'expected %d assets, got %d', ...
         specification.expected_assets, size(returns, 2));
     assert(numel(labels) == specification.expected_assets, ...
-        'SCS:UnexpectedLabelCount', 'Expected %d labels, found %d.', ...
+        'expected %d labels, got %d', ...
         specification.expected_assets, numel(labels));
     assert(strcmp(datestr(dates(1), 'yyyy-mm-dd'), ...
-        specification.expected_first_date), 'SCS:UnexpectedStartDate', ...
-        'Unexpected first input date.');
+        specification.expected_first_date), ...
+        'unexpected first date');
     assert(strcmp(datestr(dates(end), 'yyyy-mm-dd'), ...
-        specification.expected_last_date), 'SCS:UnexpectedEndDate', ...
-        'Unexpected last input date.');
+        specification.expected_last_date), ...
+        'unexpected last date');
     finiteReturns = isfinite(returns);
-    assert(all(finiteReturns(:)), 'SCS:NonFiniteReturns', ...
-        'Returns contain non-finite values.');
-    assert(all(isfinite(market)), 'SCS:NonFiniteMarket', ...
-        'Market returns contain non-finite values.');
+    assert(all(finiteReturns(:)), ...
+        'NaN/Inf in returns');
+    assert(all(isfinite(market)), ...
+        'NaN/Inf in market returns');
 end
 
 
@@ -191,28 +184,23 @@ function result = extract_result(estimates, labels, specification)
         'L1L2_cv_folds', 'L1L2_cv_coefficients_at_selected_l2', ...
         'optimal_model_L1L2'};
     assert(all(isfield(estimates, requiredFields)), ...
-        'SCS:IncompletePatchedResult', ...
-        'The compatibility estimator did not return all required fields.');
+        'patched SCS_L1L2est did not return all the fields we need');
 
     selected = estimates.optimal_model_L1L2;
     assert(isfield(estimates.optimal_model_L2, 'standard_errors'), ...
-        'SCS:MissingL2StandardErrors', ...
-        'The compatibility estimator did not return selected L2 errors.');
+        'patched SCS_L1L2est did not return L2 standard errors');
     assert(selected.nonzero_count == ...
         estimates.L1_nonzero_grid(selected.l1_grid_index), ...
-        'SCS:L1SelectionMismatch', ...
-        'Selected nonzero count does not match the L1 grid index.');
+        'selected nonzero count does not match the L1 grid index');
     assert(selected.kappa == estimates.L2_kappa_grid( ...
-        selected.l2_grid_index), 'SCS:L2SelectionMismatch', ...
-        'Selected kappa does not match the L2 grid index.');
+        selected.l2_grid_index), ...
+        'selected kappa does not match the L2 grid index');
     assert(selected.objective == estimates.L1L2_cv_objective( ...
         selected.l2_grid_index, selected.l1_grid_index), ...
-        'SCS:L1L2ObjectiveMismatch', ...
-        'Selected objective does not match the CV surface.');
+        'selected objective does not match the CV surface');
     assert(numel(estimates.L1L2_cv_coefficients_at_selected_l2) == ...
         numel(estimates.L1_nonzero_grid), ...
-        'SCS:CoefficientPathLengthMismatch', ...
-        'Fold coefficient paths do not match the L1 grid.');
+        'fold coefficient paths do not match the L1 grid');
 
     numericValues = [estimates.coeffsPaths(:); ...
         estimates.objL2_IS(:); estimates.objL2_OOS(:); ...
@@ -225,17 +213,16 @@ function result = extract_result(estimates, labels, specification)
         estimates.L1L2_cv_folds(:)];
     numericValues = [numericValues; fold_coefficients( ...
         estimates.L1L2_cv_coefficients_at_selected_l2)];
-    assert(all(isfinite(numericValues)), 'SCS:NonFiniteBenchmarkResult', ...
-        'The patched author estimator returned non-finite values.');
+    assert(all(isfinite(numericValues)), ...
+        'NaN/Inf in SCS_L1L2est output');
 
     l2StandardErrors = estimates.optimal_model_L2.standard_errors;
-    assert(all(l2StandardErrors > 0), 'SCS:InvalidL2StandardErrors', ...
-        'Selected L2 standard errors must be strictly positive.');
+    assert(all(l2StandardErrors > 0), ...
+        'L2 standard errors should be positive');
     l2AbsoluteTStatistics = abs( ...
         estimates.optimal_model_L2.coefficients ./ l2StandardErrors);
     assert(all(isfinite(l2AbsoluteTStatistics)), ...
-        'SCS:NonFiniteL2TStatistics', ...
-        'Selected L2 t-statistics contain non-finite values.');
+        'NaN/Inf in L2 t-stats');
 
     result = struct();
     result.l2 = struct();
@@ -276,10 +263,10 @@ function values = fold_coefficients(paths)
     values = [];
     for i = 1:numel(paths)
         folds = paths{i};
-        assert(iscell(folds), 'SCS:InvalidFoldCoefficients', ...
-            'Expected one coefficient cell per CV fold.');
+        assert(iscell(folds), ...
+            'expected one coefficient cell per CV fold');
         for j = 1:numel(folds)
-            values = [values; folds{j}(:)]; %#ok<AGROW>
+            values = [values; folds{j}(:)];
         end
     end
 end
@@ -299,7 +286,7 @@ end
 
 function value = author_release_sha256(repoRoot)
     assert(isfile(fullfile(repoRoot, 'scs-og-code', 'SCS_L1L2est.m')), ...
-        'SCS:MissingAuthorRelease', 'The frozen author release is missing.');
+        'scs-og-code/SCS_L1L2est.m not found');
     value = ['74304db82004dc986e100579622510d2233d558d89923795829' ...
         'b547d7fa0081c'];
 end
@@ -326,14 +313,14 @@ function commit = current_git_commit(repoRoot)
 end
 
 
-function canonicalPath = canonical_directory(path)
+function fullPath = full_dir(path)
     path = char(path);
-    assert(isfolder(path), 'SCS:MissingRepository', ...
-        'Repository directory not found: %s', path);
+    assert(isfolder(path), ...
+        'repo folder not found: %s', path);
     originalDirectory = pwd;
-    cleanupDirectory = onCleanup(@() cd(originalDirectory)); %#ok<NASGU>
+    cleanupDirectory = onCleanup(@() cd(originalDirectory));
     cd(path);
-    canonicalPath = pwd;
+    fullPath = pwd;
 end
 
 
@@ -350,8 +337,8 @@ function write_json(path, value)
     end
     encoded = jsonencode(value);
     fileID = fopen(path, 'w');
-    assert(fileID >= 0, 'SCS:ResultWriteFailure', ...
-        'Unable to open benchmark output: %s', path);
-    cleanupFile = onCleanup(@() fclose(fileID)); %#ok<NASGU>
+    assert(fileID >= 0, ...
+        'cannot open %s for writing', path);
+    cleanupFile = onCleanup(@() fclose(fileID));
     fprintf(fileID, '%s\n', encoded);
 end

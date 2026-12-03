@@ -1,8 +1,7 @@
 function write_wfr5_results(cases, outputRoot, table4)
-%SCS_WRITE_RESULTS Save Main Paper Figures 1-8 and Tables 1-4.
-%
-% Each figure/table is written when its cases are present, so the bundled
-% author data (FF25 and 50 anomalies only) produce Figures 1-4 and Table 1.
+% Copy of scs_write_results for the wfr5 runs: figures and tables for
+% whichever cases are present (Figures 7-8 and Table 3b from WFR3400 only).
+% In the later_through_2017 folder it also runs estimate_wfr80_priority.
 
     if ~isfolder(outputRoot)
         mkdir(outputRoot);
@@ -39,7 +38,7 @@ function write_wfr5_results(cases, outputRoot, table4)
         writetable(table4, fullfile(outputRoot, 'table_04.csv'));
     end
 
-    % Independent L2 recomputation (scs_l2_check) for every case.
+    % L2 recomputation check (scs_l2_check) for every case
     ids = fieldnames(cases);
     checks = cellfun(@(id) cases.(id).model.l2.check, ids, ...
         'UniformOutput', false);
@@ -47,11 +46,11 @@ function write_wfr5_results(cases, outputRoot, table4)
         struct2table(vertcat(checks{:}))], fullfile(outputRoot, 'l2_check.csv'));
     [~,stage]=fileparts(outputRoot);
     if strcmp(stage,'later_through_2017') && has(cases,{'wfr3400_raw','wfr3400_pc'})
-        fprintf('Prioritizing WFR80 combined, extension-only, and frozen estimates.\n');
+        % finish WFR80 before the remaining WFR3400 samples
         estimate_wfr80_priority();
         copyfile(fullfile(fileparts(outputRoot),'sample_comparison.csv'), ...
             fullfile(fileparts(outputRoot),'wfr80_sample_comparison.csv'));
-        fprintf('WFR80 extension analysis complete. Continuing with WFR3400.\n');
+        fprintf('WFR80 done, continuing with WFR3400\n');
     end
 end
 
@@ -64,7 +63,7 @@ end
 function write_contour_pair(raw, pc, titleText, basePath)
     figureHandle = figure('Visible', 'off', 'Color', 'w', ...
         'Position', [100, 100, 1100, 450]);
-    cleanup = onCleanup(@() close(figureHandle)); %#ok<NASGU>
+    cleanup = onCleanup(@() close(figureHandle));
     subplot(1, 2, 1);
     plot_contour(raw);
     title(['Raw ' titleText]);
@@ -90,7 +89,7 @@ end
 function write_selection(raw, pc, titleText, basePath)
     figureHandle = figure('Visible', 'off', 'Color', 'w', ...
         'Position', [100, 100, 1100, 450]);
-    cleanup = onCleanup(@() close(figureHandle)); %#ok<NASGU>
+    cleanup = onCleanup(@() close(figureHandle));
     subplot(1, 2, 1);
     semilogx(raw.model.l2.kappa_grid, ...
         raw.model.l2.objective_in_sample, '--', 'LineWidth', 1.5);
@@ -111,7 +110,7 @@ function write_selection(raw, pc, titleText, basePath)
         level = raw.model.level_shrinkage;
         semilogx(level.prior_root_sr2, ...
             level.objective_out_of_sample, '-.', 'LineWidth', 1.5);
-        legends{end + 1} = 'P&S level shrinkage'; %#ok<AGROW>
+        legends{end + 1} = 'P&S level shrinkage';
     end
     % Same vertical range as the author's plot_L2cv.
     ylim([0, max(0.1, min(10, 2 * max(raw.model.l2.objective_out_of_sample)))]);
@@ -153,7 +152,7 @@ function write_interaction_sparsity(cases, basePath)
     titles = {'3,400 WFR portfolios'};
     figureHandle = figure('Visible', 'off', 'Color', 'w', ...
         'Position', [100, 100, 1100, 450]);
-    cleanup = onCleanup(@() close(figureHandle)); %#ok<NASGU>
+    cleanup = onCleanup(@() close(figureHandle));
     for i = 1:numel(pairs)
         subplot(1, numel(pairs), i);
         raw = cases.(pairs{i}{1}).model.l1l2;
@@ -206,8 +205,8 @@ function output = top_coefficients(caseResult, panel)
     absoluteT = abs(coefficients ./ standardErrors);
     [~, order] = sort(absoluteT, 'descend');
     order = order(1:min(11, numel(order)));
-    assert(numel(order) == 11, 'SCS:TooFewTableRows', ...
-        'Panel %s has fewer than 11 factors.', panel);
+    assert(numel(order) == 11, ...
+        'panel %s has fewer than 11 factors', panel);
     labels = reshape(string(model.factor_labels(order)), [], 1);
     output = table(labels, coefficients(order), absoluteT(order), ...
         'VariableNames', {'label', 'coefficient', 'absolute_t'});

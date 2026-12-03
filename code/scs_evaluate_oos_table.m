@@ -1,10 +1,8 @@
 function table4 = scs_evaluate_oos_table(repoRoot, datasets, ff5Path, ...
         momentumPath, trainEnd, outputRoot)
-%SCS_EVALUATE_OOS_TABLE Reproduce/extend the paper's MVE alpha exercise.
-%
-% Conventional OLS intercept standard errors are used because neither the
-% paper nor released code identifies a different Table 4 convention. This
-% unresolved convention is recorded in the repository README.
+% Table 4: OOS alphas of the L2 MVE portfolio (fit through trainEnd, test
+% after it). Standard errors are plain OLS; neither the paper nor the code
+% says which s.e. Table 4 uses (see README).
 
     rows = cell(numel(datasets), 1);
     for i = 1:numel(datasets)
@@ -56,12 +54,12 @@ function output = evaluate_row(repoRoot, dataset, rawResult, pcResult, ...
         ff5Path, momentumPath, trainEnd)
     authorRoot = fullfile(repoRoot, 'scs-og-code');
     addpath(authorRoot, '-begin');
-    cleanup = onCleanup(@() rmpath(authorRoot)); %#ok<NASGU>
-    strictSpec.expected_assets = dataset.factor_count;
-    strictSpec.expected_start_month = dataset.paper_start;
-    strictSpec.expected_end_month = dataset.paper_end;
+    cleanup = onCleanup(@() rmpath(authorRoot));
+    spec.expected_assets = dataset.factor_count;
+    spec.expected_start_month = dataset.paper_start;
+    spec.expected_end_month = dataset.paper_end;
     [dates, returns, market] = ...
-        scs_load_managed(dataset.path, strictSpec);
+        scs_load_managed(dataset.path, spec);
     [returns, train, test] = scs_prepare_oos_returns( ...
         dates, returns, market, trainEnd);
     expectedTestMonth = dateshift(datetime(trainEnd, ...
@@ -69,8 +67,7 @@ function output = evaluate_row(repoRoot, dataset, rawResult, pcResult, ...
     actualTestMonth = dateshift(datetime(dates(find(test, 1)), ...
         'ConvertFrom', 'datenum'), 'start', 'month');
     assert(actualTestMonth == expectedTestMonth, ...
-        'SCS:UnexpectedOOSStart', ...
-        'Dataset %s does not begin its OOS sample in %s.', dataset.id, ...
+        '%s: OOS sample does not start in %s', dataset.id, ...
         char(string(expectedTestMonth, 'yyyy-MM')));
     rTrain = returns(train, :);
     rTest = returns(test, :);
@@ -87,8 +84,8 @@ function output = evaluate_row(repoRoot, dataset, rawResult, pcResult, ...
 
     [factorDates, factors] = scs_load_factor_matrix(ff5Path, momentumPath);
     [found, factorRows] = ismember(dates, factorDates);
-    assert(all(found), 'SCS:MissingBenchmarkFactorDate', ...
-        'FF6 factors do not cover all managed-return dates.');
+    assert(all(found), ...
+        'FF6 factors missing on some portfolio dates');
     factors = factors(factorRows, :);
     [factorTrain, factorBeta] = demarket(factors(train, :), market(train));
     factorTest = demarket(factors(test, :), market(test), factorBeta);
@@ -111,8 +108,7 @@ end
 function coefficient = sparse_coefficient(returns, model, targetCount)
     [~, l1Index] = min(abs(model.l1l2.nonzero_grid - targetCount));
     assert(model.l1l2.nonzero_grid(l1Index) == targetCount, ...
-        'SCS:SparseCountUnavailable', ...
-        'The author L1 grid does not include %d factors.', targetCount);
+        'L1 grid has no point with %d factors', targetCount);
     [~, l2Index] = max(model.l1l2.cv_objective(:, l1Index));
     parameters = struct();
     parameters.L2pen = model.l2.penalty_grid(l2Index);
@@ -121,8 +117,7 @@ function coefficient = sparse_coefficient(returns, model, targetCount)
     coefficient = elasticnet_sdf_HJdist( ...
         regcov(returns), mean(returns)', parameters);
     assert(sum(coefficient ~= 0) <= targetCount, ...
-        'SCS:SparseCoefficientCount', ...
-        'Sparse full-sample fit retained more than %d factors.', targetCount);
+        'sparse fit kept more than %d factors', targetCount);
 end
 
 

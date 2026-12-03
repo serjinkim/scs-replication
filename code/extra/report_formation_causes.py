@@ -1,3 +1,7 @@
+# Why each undefined anomaly date is undefined.
+# Needs outputs/anomaly-undefined-dates.csv (report_weight_audit.py) and
+# work/formation-cause-detail.csv (diagnose_formation_coverage).
+# Writes outputs/anomaly-undefined-date-causes.csv and -base-signal-summary.csv.
 import csv,collections
 from pathlib import Path
 root=Path('outputs')

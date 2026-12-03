@@ -1,16 +1,13 @@
 function report = prepare_scs_inputs(dataRoot, outputRoot)
-%PREPARE_SCS_INPUTS Build author-compatible scratch replication inputs.
+% Build the managed-portfolio CSVs from raw data, in the authors' format
+% (no estimation here). Anomaly, WFR and nonlinear panels, each for the
+% paper, frozen_extended and combined samples.
 %
 % Usage:
 %   prepare_scs_inputs('data/raw')   % writes data/processed/managed_portfolios
-%
-% The function performs no estimation. It constructs the 50-anomaly, WFR,
-% and nonlinear managed-return panels for the paper, frozen-extension, and
-% combined-extension samples.
 
     if nargin < 1 || isempty(dataRoot)
-        error('SCS:DataRootRequired', ...
-            'Pass the directory containing the inventoried raw datasets.');
+        error('pass the folder with the raw data files');
     end
     repoRoot = fileparts(fileparts(mfilename('fullpath')));
     if nargin < 2 || isempty(outputRoot)
@@ -20,8 +17,8 @@ function report = prepare_scs_inputs(dataRoot, outputRoot)
     addpath(fullfile(repoRoot, 'code'));
     config = scs_config();
 
-    preflight = scs_check_inputs(dataRoot, config);
-    paths = preflight.paths;
+    checked = scs_check_inputs(dataRoot, config);
+    paths = checked.paths;
     if ~isfolder(outputRoot)
         mkdir(outputRoot);
     end
@@ -32,11 +29,11 @@ function report = prepare_scs_inputs(dataRoot, outputRoot)
         mkdir(workRoot);
     end
 
-    % Ken French Siccodes49.txt, stored as SIC ranges in the repository.
+    % FF49 industries: SIC ranges from Ken French's Siccodes49.txt
     sicMap = readtable(fullfile(repoRoot, 'code', 'ff49_sic_map.csv'), ...
         'TextType', 'string');
     assert(numel(unique(sicMap.industry_code)) == 49, ...
-        'SCS:MalformedFF49Map', 'code/ff49_sic_map.csv must define 49 industries.');
+        'code/ff49_sic_map.csv should have 49 industries');
     dailySignals = scs_compute_daily_signals(paths.crsp_daily, ...
         paths.ff3_daily, paths.crsp_daily_indexes, workRoot, ...
         config.cache_version);
@@ -58,7 +55,7 @@ function report = prepare_scs_inputs(dataRoot, outputRoot)
         annual = cached.annual;
         quarterly = cached.quarterly;
         clear cached
-        disp('Reused the verified monthly components checkpoint.');
+        disp('loaded cached monthly components');
     else
         monthly = scs_prepare_crsp_monthly(paths.crsp_monthly, ...
             paths.crsp_security_info, sicMap);
@@ -67,10 +64,8 @@ function report = prepare_scs_inputs(dataRoot, outputRoot)
         monthly = scs_add_crsp_signals(monthly, ff49, dailySignals);
         [annual, quarterly] = scs_prepare_compustat( ...
             paths.compustat_annual, paths.compustat_quarterly, paths.ccm, config);
-        temporaryCache = [tempname(workRoot) '.mat'];
-        save(temporaryCache, 'monthlyKey', 'monthly', 'annual', 'quarterly', '-v7.3');
-        movefile(temporaryCache, monthlyCache, 'f');
-        disp('Saved the monthly components checkpoint.');
+        save(monthlyCache, 'monthlyKey', 'monthly', 'annual', 'quarterly', '-v7.3');
+        disp('saved monthly components cache');
     end
     panel = scs_build_monthly_signal_panel(monthly, annual, quarterly, ...
         paths.financial_ratios, paths.short_interest, config);
@@ -82,7 +77,6 @@ function report = prepare_scs_inputs(dataRoot, outputRoot)
     coverage = write_coverage(outputRoot, config, ff25Report);
 
     report = struct();
-    report.schema_version = 1;
     report.status = 'prepared';
     report.data_root = char(dataRoot);
     report.output_root = char(outputRoot);
@@ -90,8 +84,6 @@ function report = prepare_scs_inputs(dataRoot, outputRoot)
     report.last_managed_date = char(string(max(managed.date), 'yyyy-MM-dd'));
     report.paper_end = config.paper_end;
     report.extension_start = config.extension_start;
-    report.generated_at_utc = char(datetime('now', 'TimeZone', 'UTC', ...
-        'Format', 'yyyy-MM-dd''T''HH:mm:ssXXX'));
     report.input_paths = paths;
     report.ff25 = ff25Report;
     report.coverage_file = fullfile(outputRoot, 'coverage.csv');
@@ -116,8 +108,7 @@ function coverage = write_coverage(outputRoot, config, ff25Report)
             dates = datetime(serialDates, 'ConvertFrom', 'datenum');
             factors = size(returns, 2);
             assert(factors == config.samples.(id).factor_count, ...
-                'SCS:UnexpectedAssetCount', ...
-                '%s %s has %d factors; expected %d.', id, variant, ...
+                '%s %s has %d factors, expected %d', id, variant, ...
                 factors, config.samples.(id).factor_count);
             rows{cursor} = table(string(id), string(variant), factors, ...
                 numel(dates), string(dates(1), 'yyyy-MM-dd'), ...

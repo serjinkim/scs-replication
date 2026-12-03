@@ -1,4 +1,7 @@
 function audit_anomaly_frozen()
+% Recompute the post-2017 frozen OOS R2 for anomaly50/49 from the saved models
+% and check it against new_only_oos_r2.csv. Needs outputs/anomaly-extension/
+% (finish_anomaly_extension); writes frozen_r2_diagnostics.csv there.
 root=fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))),'outputs','anomaly-extension');
 repo='.';
 addpath(fullfile(repo,'code'),fullfile(repo,'scs-og-code'));

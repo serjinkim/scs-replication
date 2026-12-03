@@ -3,10 +3,10 @@ function tests = test_pipeline
 end
 
 
-function testZeroFactorReturnLoadsButMissingReturnFails(testCase)
+function testZeroVsMissingReturn(testCase)
     folder = tempname;
     mkdir(folder);
-    cleanup = onCleanup(@() rmdir(folder, 's')); %#ok<NASGU>
+    cleanup = onCleanup(@() rmdir(folder, 's'));
     path = fullfile(folder, 'managed.csv');
     data = table(["01/02/2020"; "01/03/2020"], [0.01; -0.01], ...
         [0; 0], [0; 0.02], 'VariableNames', ...
@@ -22,10 +22,10 @@ function testZeroFactorReturnLoadsButMissingReturnFails(testCase)
 end
 
 
-function testCacheKeyIncludesSpecification(testCase)
+function testCacheKeySpec(testCase)
     folder = tempname;
     mkdir(folder);
-    cleanup = onCleanup(@() rmdir(folder, 's')); %#ok<NASGU>
+    cleanup = onCleanup(@() rmdir(folder, 's'));
     path = fullfile(folder, 'input.txt');
     file = fopen(path, 'w');
     fprintf(file, 'input');

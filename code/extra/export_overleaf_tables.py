@@ -1,7 +1,10 @@
+# LaTeX tables, figures and a preview .tex for Overleaf.
+# Reads the results folder in src, writes into out. Missing or unavailable
+# numbers are printed as '--'.
 import csv, shutil, zipfile
 from pathlib import Path
 src=Path('SCS-local-delivery/Replication/results')
-out=Path('Overleaf-table-handoff')
+out=Path('overleaf_tables')
 for sub in ('tables','figures'): (out/sub).mkdir(parents=True,exist_ok=True)
 def read(path):
     with (src/path).open(encoding='utf-8-sig',newline='') as f: return list(csv.DictReader(f))

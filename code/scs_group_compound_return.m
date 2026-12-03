@@ -1,18 +1,18 @@
 function result = scs_group_compound_return( ...
         returns, groups, firstLag, lastLag, timeKeys)
-%SCS_GROUP_COMPOUND_RETURN Buy-and-hold return over monthly lags.
+% Compound return over lags firstLag..lastLag within each group.
+% With timeKeys, all lagged months must exist (no gaps).
 
     returns = returns(:);
     groups = groups(:);
-    assert(firstLag >= 1 && lastLag >= firstLag, 'SCS:InvalidReturnWindow', ...
-        'Return lag window must satisfy 1 <= firstLag <= lastLag.');
+    assert(firstLag >= 1 && lastLag >= firstLag, ...
+        'need 1 <= firstLag <= lastLag');
     result = nan(size(returns));
     useKeys = nargin >= 5 && ~isempty(timeKeys);
     if useKeys
         timeKeys = double(timeKeys(:));
         assert(numel(timeKeys) == numel(returns), ...
-            'SCS:CompoundTimeSizeMismatch', ...
-            'Time keys and returns must have equal length.');
+            'timeKeys and returns differ in length');
     end
     [~, first] = unique(groups, 'stable');
     first = [first; numel(groups) + 1];
@@ -22,8 +22,7 @@ function result = scs_group_compound_return( ...
         if useKeys
             localKeys = timeKeys(rows);
             assert(numel(unique(localKeys)) == numel(localKeys), ...
-                'SCS:DuplicateGroupTimeKey', ...
-                'A group contains duplicate time keys.');
+                'duplicate time keys within a group');
             lags = firstLag:lastLag;
             source = zeros(numel(rows), numel(lags));
             found = false(size(source));

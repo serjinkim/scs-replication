@@ -1,4 +1,6 @@
 function estimate_anomaly_match()
+% SCS on the matched anomaly 50/49/1375/1323 inputs (build_anomaly_match).
+% Writes outputs/anomaly-fscore/models/ and matched_estimates.csv
 base=fileparts(fileparts(fileparts(mfilename('fullpath'))));
 repo='.';
 addpath(fullfile(repo,'code'));
@@ -27,7 +29,7 @@ for n=[50,49,1375,1323]
             saved=load(out,'result');
             if isequaln(saved.result.cache_key,key), result=saved.result; end
         end
-        fprintf('Estimating %s.\n',id);
+        fprintf('estimating %s\n',id);
         if isempty(result), result=scs_run_l1l2_case(repo,path,ff5,mom,spec,out); end
         resultRow=table(family,n,string(suffix),result.observations,string(result.first_date), ...
             string(result.last_date),result.model.l2.optimal.kappa,result.model.l2.optimal.objective, ...
@@ -36,7 +38,7 @@ for n=[50,49,1375,1323]
             'l2_kappa','l2_cv_r2','l1l2_max_cv_r2'});
         summary=[summary;resultRow];
         writetable(summary,fullfile(root,'matched_estimates.csv'));
-        fprintf('Saved %s.\n',id);
+        fprintf('saved %s\n',id);
     end
 end
 end

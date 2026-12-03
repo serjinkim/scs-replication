@@ -1,8 +1,8 @@
 function scs_write_results(cases, outputRoot, table4)
-%SCS_WRITE_RESULTS Save Main Paper Figures 1-8 and Tables 1-4.
+% Save Figures 1-8 and Tables 1-4 of the main paper.
 %
-% Each figure/table is written when its cases are present, so the bundled
-% author data (FF25 and 50 anomalies only) produce Figures 1-4 and Table 1.
+% A figure/table is only written if its cases are in `cases`, so the authors'
+% data (FF25 and 50 anomalies only) give Figures 1-4 and Table 1.
 
     if ~isfolder(outputRoot)
         mkdir(outputRoot);
@@ -40,7 +40,7 @@ function scs_write_results(cases, outputRoot, table4)
         writetable(table4, fullfile(outputRoot, 'table_04.csv'));
     end
 
-    % Independent L2 recomputation (scs_l2_check) for every case.
+    % L2 coefficients recomputed by hand (scs_l2_check), all cases
     ids = fieldnames(cases);
     checks = cellfun(@(id) cases.(id).model.l2.check, ids, ...
         'UniformOutput', false);
@@ -57,7 +57,7 @@ end
 function write_contour_pair(raw, pc, titleText, basePath)
     figureHandle = figure('Visible', 'off', 'Color', 'w', ...
         'Position', [100, 100, 1100, 450]);
-    cleanup = onCleanup(@() close(figureHandle)); %#ok<NASGU>
+    cleanup = onCleanup(@() close(figureHandle));
     subplot(1, 2, 1);
     plot_contour(raw);
     title(['Raw ' titleText]);
@@ -83,7 +83,7 @@ end
 function write_selection(raw, pc, titleText, basePath)
     figureHandle = figure('Visible', 'off', 'Color', 'w', ...
         'Position', [100, 100, 1100, 450]);
-    cleanup = onCleanup(@() close(figureHandle)); %#ok<NASGU>
+    cleanup = onCleanup(@() close(figureHandle));
     subplot(1, 2, 1);
     semilogx(raw.model.l2.kappa_grid, ...
         raw.model.l2.objective_in_sample, '--', 'LineWidth', 1.5);
@@ -104,9 +104,9 @@ function write_selection(raw, pc, titleText, basePath)
         level = raw.model.level_shrinkage;
         semilogx(level.prior_root_sr2, ...
             level.objective_out_of_sample, '-.', 'LineWidth', 1.5);
-        legends{end + 1} = 'P&S level shrinkage'; %#ok<AGROW>
+        legends{end + 1} = 'P&S level shrinkage';
     end
-    % Same vertical range as the author's plot_L2cv.
+    % same y range as the authors' plot_L2cv
     ylim([0, max(0.1, min(10, 2 * max(raw.model.l2.objective_out_of_sample)))]);
     xlabel('Root expected SR^2 (kappa)');
     ylabel('Cross-sectional R^2');
@@ -147,7 +147,7 @@ function write_interaction_contours(cases, basePath)
     titles = {'50 anomalies', 'WFR', 'PCs: 50 anomalies', 'PCs: WFR'};
     figureHandle = figure('Visible', 'off', 'Color', 'w', ...
         'Position', [100, 100, 1100, 850]);
-    cleanup = onCleanup(@() close(figureHandle)); %#ok<NASGU>
+    cleanup = onCleanup(@() close(figureHandle));
     for i = 1:4
         subplot(2, 2, i);
         plot_contour(cases.(ids{i}));
@@ -163,7 +163,7 @@ function write_interaction_sparsity(cases, basePath)
     titles = {'50 anomalies', 'WFR portfolios'};
     figureHandle = figure('Visible', 'off', 'Color', 'w', ...
         'Position', [100, 100, 1100, 450]);
-    cleanup = onCleanup(@() close(figureHandle)); %#ok<NASGU>
+    cleanup = onCleanup(@() close(figureHandle));
     for i = 1:2
         subplot(1, 2, i);
         raw = cases.(pairs{i}{1}).model.l1l2;
@@ -216,8 +216,8 @@ function output = top_coefficients(caseResult, panel)
     absoluteT = abs(coefficients ./ standardErrors);
     [~, order] = sort(absoluteT, 'descend');
     order = order(1:min(11, numel(order)));
-    assert(numel(order) == 11, 'SCS:TooFewTableRows', ...
-        'Panel %s has fewer than 11 factors.', panel);
+    assert(numel(order) == 11, ...
+        'panel %s has fewer than 11 factors', panel);
     labels = reshape(string(model.factor_labels(order)), [], 1);
     output = table(labels, coefficients(order), absoluteT(order), ...
         'VariableNames', {'label', 'coefficient', 'absolute_t'});

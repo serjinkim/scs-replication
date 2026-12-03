@@ -1,19 +1,10 @@
 function finish_wfr80()
+% WFR80 baseline (through 2017) figures, Table 2 and Table 4 (train through 2004).
+% Needs outputs/wfr5/inputs/; writes outputs/wfr5/results/later_through_2017/
 run_family('wfr5',{'wfr80'},'later_through_2017');
 end
 function run_family(family,candidates,baseline)
-%RUN_SCS_REPLICATION Estimate the paper, combined, and new-sample results.
-%
-% inputRoot is the folder written by prepare_scs_inputs. authorRoot holds
-% run_scs_author output (default results/author) so author-data tables
-% appear in the comparisons. Output folders under outputRoot:
-%   paper/           paper sample (to Dec 2017): Figures 1-8, Tables 1-4
-%   combined/        paper start to the latest common date: Figures, Tables 1-3
-%   new_only/        Jan 2018 to the latest date only: Figures, Tables 1-3
-%   post2017_frozen/ models fitted through Dec 2017, evaluated after it:
-%                    table_04.csv and new_only_oos_r2.csv
-% plus data_comparison.csv, table_comparison.csv, table4_comparison.csv,
-% and sample_comparison.csv.
+% Baseline sample only: fit, write figures/tables, then Table 4.
 
     repoRoot = '.';
     addpath(fullfile(repoRoot, 'code'));
@@ -42,18 +33,17 @@ function run_family(family,candidates,baseline)
             ['managed_portfolios_' candidates{i} '_d_' variant '.csv'])), variants));
     end
     config.available_datasets = candidates(complete);
-    assert(~isempty(config.available_datasets), 'SCS:NoAvailableCases', ...
-        'No complete dataset is available for independent estimation.');
-    fprintf('Available original-date datasets: %s\n', ...
+    assert(~isempty(config.available_datasets), ...
+        'no dataset has all three input files');
+    fprintf('datasets: %s\n', ...
         strjoin(config.available_datasets, ', '));
     folder = @(name) fullfile(outputRoot, name);
 
-    % Paper sample, including Table 4 (train through 2004, test 2005-2017).
+    % baseline sample, then Table 4 (train through 2004, test 2005-2017)
     paper = run_case_set(repoRoot, inputRoot, baseline, '', ff5Path, ...
         momentumPath, config, folder(baseline));
     out=folder(baseline);
     write_wfr5_results(paper,out,[]);
-    fprintf('Baseline figures and Table 2 saved.\n');
     table4=scs_evaluate_oos_table(repoRoot,table4_datasets(inputRoot,baseline,config), ...
         ff5Path,momentumPath,'2004-12-31',fullfile(out,'table4_models'));
     writetable(table4,fullfile(out,'table_04.csv'));
@@ -95,7 +85,7 @@ function cases = run_case_set(repoRoot, inputRoot, variant, sampleStart, ...
                     result = cached.result;
                 end
             end
-            fprintf('Estimating %s in %s.\n',specification.id,outputRoot);
+            fprintf('estimating %s in %s\n',specification.id,outputRoot);
             if isempty(result)
                 result = scs_run_l1l2_case(repoRoot, path, ff5Path, ...
                     momentumPath, specification, resultPath);
@@ -107,8 +97,8 @@ end
 
 
 function datasets = table4_datasets(inputRoot, variant, config, allFive)
-% Table 4 uses the anomaly, WFR, and anomaly-interaction sets; the
-% post-2017 R-squared check uses all five.
+% Table 4 uses anomaly50, wfr80 and anomaly1375; the post-2017 R2
+% uses all five.
     ids = {'anomaly50', 'wfr80', 'anomaly1375'};
     if nargin >= 4 && allFive
         ids = {'ff25', 'anomaly50', 'wfr80', 'anomaly1375', 'wfr3400'};
@@ -116,7 +106,7 @@ function datasets = table4_datasets(inputRoot, variant, config, allFive)
     ids = intersect(ids, config.available_datasets, 'stable');
     datasets = struct([]);
     for i = 1:numel(ids)
-        datasets(i).id = ids{i}; %#ok<AGROW>
+        datasets(i).id = ids{i};
         datasets(i).path = fullfile(inputRoot, ...
             ['managed_portfolios_' ids{i} '_d_' variant '.csv']);
         datasets(i).kfold = config.samples.(ids{i}).kfold;
@@ -132,7 +122,7 @@ end
 
 
 function output = sample_comparison(paper, combined, newOnly)
-% Selected L2 shrinkage and its cross-validated R-squared in each sample.
+% L2 kappa and CV R2 in each sample.
     ids = fieldnames(paper);
     samples = {paper, combined, newOnly};
     names = {'paper', 'combined', 'new_only'};

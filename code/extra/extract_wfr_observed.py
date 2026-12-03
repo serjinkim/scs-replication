@@ -1,3 +1,5 @@
+# Same as extract_observed.py for Jan 1971 - Dec 2025, into work/wfr-observed/.
+# Needs data/raw/wrds/scs_crsp_daily_1963_latest.csv. Run from the repository root.
 from pathlib import Path
 from struct import Struct
 from math import isfinite

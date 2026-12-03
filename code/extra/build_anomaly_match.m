@@ -1,4 +1,8 @@
 function build_anomaly_match(dropFscore)
+% Anomaly inputs for Jul 1988 - Dec 2017 on the dates in matched_dates.csv
+% (both the 50 and 49-signal versions pass the 5% screen).
+% Needs work/wfr-observed/, monthly_signal_panel.mat and
+% outputs/anomaly-fscore/matched_dates.csv; writes outputs/anomaly-fscore/inputs/
 repo='.';
 base='.';
 addpath(fullfile(repo,'code'));
@@ -91,6 +95,7 @@ for m=1:numel(months)
     shortGross=drift*negative;
     missingLong=missingDrift*positive;
     missingShort=missingDrift*negative;
+    % share of each leg's drifted weight with no return that day
     lp=missingLong./longGross;
     sp=missingShort./shortGross;
     both=max(lp,sp);
@@ -109,7 +114,7 @@ for m=1:numel(months)
     valuesBase(rows(passBase),:)=managed(passBase,1:n);
     valuesExpanded(rows(passExpanded),:)=managed(passExpanded,:);
     if mod(m,24)==0 || m==numel(months)
-        fprintf('Built anomaly returns, %d portfolios, %d of %d months.\n',p,m,numel(months));
+        fprintf('anomaly returns (%d portfolios): %d of %d months\n',p,m,numel(months));
     end
 end
 for count=[n,p]

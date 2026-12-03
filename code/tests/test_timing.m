@@ -3,7 +3,7 @@ function tests = test_timing
 end
 
 
-function testAsOfJoinStopsAtSourceEndpoint(testCase)
+function testAsofJoinEnd(testCase)
     left = table([1; 1], datetime({'2020-02-29'; '2020-04-30'}), ...
         'VariableNames', {'permno', 'date'});
     right = table([1; 2], datetime({'2020-01-31'; '2020-03-31'}), ...

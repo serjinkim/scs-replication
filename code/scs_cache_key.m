@@ -1,12 +1,12 @@
 function key = scs_cache_key(paths, specification)
-%SCS_CACHE_KEY Describe every input and setting that makes a result reusable.
+% Cache key: input file sizes/dates, the settings struct, and the code
+% files (so any code edit invalidates the cache).
 
     paths = cellstr(string(paths));
     files = struct('path', {}, 'bytes', {}, 'modified', {});
     for i = 1:numel(paths)
         details = dir(paths{i});
-        assert(numel(details) == 1, 'SCS:CacheInputMissing', ...
-            'Cannot identify cache input: %s', paths{i});
+        assert(numel(details) == 1, 'cache input not found: %s', paths{i});
         files(i).path = char(paths{i});
         files(i).bytes = details.bytes;
         files(i).modified = details.datenum;

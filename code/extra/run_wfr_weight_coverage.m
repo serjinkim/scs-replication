@@ -1,4 +1,7 @@
 function run_wfr_weight_coverage()
+% Daily max missing-weight share over WFR80 / WFR3400 legs, Jan 1971 - Dec 2025.
+% Needs data/processed/scratch_work/daily_chunks/ and monthly_signal_panel.mat;
+% writes outputs/wfr-weight-coverage*.csv
 repo='.';
 base='.';
 addpath(fullfile(repo,'code'));
@@ -83,7 +86,7 @@ for m=1:numel(months)
     stats{m}=table(string(dates,'yyyy-MM-dd'),max50,max1375,missingStocks,days.market_ok, ...
         'VariableNames',{'date','wfr80_max_missing_leg_share','wfr3400_max_missing_leg_share','missing_held_stocks','market_ok'});
     if mod(m,24)==0 || m==numel(months)
-        fprintf('Audited %d of %d months through %s.\n',m,numel(months),char(string(monthEnd,'yyyy-MM')));
+        fprintf('%d of %d months (%s)\n',m,numel(months),char(string(monthEnd,'yyyy-MM')));
         write_audit(vertcat(stats{1:m}),fullfile(base,'outputs'),m==numel(months));
     end
 end
@@ -103,7 +106,7 @@ function write_audit(daily,root,complete)
                 row=table(string(sets{k}),string(periods{p}),cap*100,numel(x),nnz(x<=cap+1e-12), ...
                     nnz(isinf(x)),nnz(~sample.market_ok),complete, ...
                     'VariableNames',{'dataset','period','cap_percent','trading_dates','retained_dates','undefined_portfolio_dates','missing_market_dates','complete'});
-                coverage=[coverage;row]; %#ok<AGROW>
+                coverage=[coverage;row];
             end
         end
     end

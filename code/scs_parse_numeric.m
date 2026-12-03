@@ -1,5 +1,5 @@
 function values = scs_parse_numeric(values, label)
-%SCS_PARSE_NUMERIC Convert a numeric-looking input column without guessing.
+% Convert a text column to numbers; blanks, '.', NA become NaN.
 
     if nargin < 2
         label = 'numeric field';
@@ -14,7 +14,6 @@ function values = scs_parse_numeric(values, label)
     text = erase(text, ",");
     values = str2double(text);
     bad = ~missing & ~isfinite(values);
-    assert(~any(bad), 'SCS:NonNumericInput', ...
-        '%s contains a nonnumeric value: %s', label, text(find(bad, 1)));
+    assert(~any(bad), '%s: nonnumeric value %s', label, text(find(bad, 1)));
     values(missing) = nan;
 end

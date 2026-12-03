@@ -1,16 +1,13 @@
 function [weights, diagnostics] = scs_rank_weights( ...
         signal, marketEquity, universeMask, minimumMarketShare)
-%SCS_RANK_WEIGHTS Construct one characteristic-managed portfolio.
-%
-% Applies the paper's formation-date size screen, average ranks for ties,
-% rank/(n+1) scaling, demeaning, and unit-gross normalization. Stocks with
-% missing signals or outside the size/universe screen receive zero weight.
+% Weights of one characteristic-managed portfolio at formation: size screen,
+% rank (average rank for ties), rank/(n+1), demean, scale to unit gross.
+% Stocks with a missing signal or failing the screens get zero weight.
 
     signal = signal(:);
     marketEquity = marketEquity(:);
     assert(numel(signal) == numel(marketEquity), ...
-        'SCS:PortfolioInputSizeMismatch', ...
-        'Signal and market equity must have the same number of rows.');
+        'signal and market equity have different lengths');
 
     if nargin < 3 || isempty(universeMask)
         universeMask = true(size(signal));
@@ -18,23 +15,20 @@ function [weights, diagnostics] = scs_rank_weights( ...
         universeMask = logical(universeMask(:));
     end
     assert(numel(universeMask) == numel(signal), ...
-        'SCS:PortfolioUniverseSizeMismatch', ...
-        'Universe mask must have the same number of rows as signal.');
+        'universe mask and signal have different lengths');
 
     if nargin < 4 || isempty(minimumMarketShare)
         minimumMarketShare = 0.0001;
     end
     assert(isscalar(minimumMarketShare) && isfinite(minimumMarketShare) ...
         && minimumMarketShare >= 0 && minimumMarketShare < 1, ...
-        'SCS:InvalidMinimumMarketShare', ...
-        'Minimum market share must be a finite scalar in [0,1).');
+        'minimum market share must be a scalar in [0,1)');
 
     weights = zeros(size(signal));
     validMarket = universeMask & isfinite(marketEquity) & marketEquity > 0;
     aggregateMarketEquity = sum(marketEquity(validMarket));
     assert(isfinite(aggregateMarketEquity) && aggregateMarketEquity > 0, ...
-        'SCS:EmptyMarketUniverse', ...
-        'Eligible universe has no positive finite market equity.');
+        'no positive market equity in the universe');
 
     marketCapThreshold = minimumMarketShare * aggregateMarketEquity;
     passesSizeScreen = validMarket & marketEquity >= marketCapThreshold;
@@ -78,14 +72,11 @@ function [weights, diagnostics] = scs_rank_weights( ...
 
     tolerance = 100 * eps(max(1, rankedCount));
     assert(abs(diagnostics.net_weight) <= tolerance, ...
-        'SCS:NonZeroNetWeight', ...
-        'Managed-portfolio weights do not sum to zero.');
+        'weights do not sum to zero');
     assert(abs(diagnostics.gross_weight - 1) <= tolerance, ...
-        'SCS:NonUnitGrossWeight', ...
-        'Managed-portfolio weights do not have unit gross exposure.');
+        'gross weight is not 1');
     assert(all(weights(~rankedMask) == 0), ...
-        'SCS:IneligibleNonZeroWeight', ...
-        'An ineligible or missing-signal stock received nonzero weight.');
+        'nonzero weight on an ineligible or missing-signal stock');
 end
 
 

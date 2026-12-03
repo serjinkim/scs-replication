@@ -1,7 +1,7 @@
-# Data contract
+# Input files
 
-The input search is recursive, so the teammate may keep the download folder
-structure. Exact filenames are fixed in `code/scs_config.m`.
+The input search is recursive, so the download folder structure can be
+kept. File names are set in `code/scs_config.m`.
 
 ## Required files
 
@@ -22,17 +22,16 @@ structure. Exact filenames are fixed in `code/scs_config.m`.
 | Ken French momentum daily | `F-F_Momentum_Factor_daily.csv` |
 | Ken French 49 industries monthly | `49_Industry_Portfolios.csv` |
 
-The exact received columns are recorded in `data_inventory.md`. Files beginning
-with `._` are macOS metadata and are not inputs. Monthly/annual Ken French
-files not listed above are unnecessary. The Ken French `Siccodes49.txt`
-industry definitions are already stored in `code/ff49_sic_map.csv` and are
-not a required download.
+The columns we received are listed in `data_inventory.md`. Files starting
+with `._` are macOS metadata. Other monthly/annual Ken French files are not
+needed. The Ken French `Siccodes49.txt` industry definitions are already in
+`code/ff49_sic_map.csv`, so that file is not needed either.
 
-Book equity (`be`, `beq`, and WFR `be`) is constructed from the Compustat
-components with the Fama-French definition; see the root README.
+Book equity (`be`, `beq` and WFR `be`) is built from the Compustat items with
+the Fama-French definition; see the main README.
 
-If MATLAB cannot read a `.csv.gz` file, decompress it next to the original
-(`gunzip -k file.csv.gz`). The code uses `file.csv` when it exists.
+If MATLAB cannot read a `.csv.gz` file, unzip it next to the original
+(`gunzip -k file.csv.gz`); the code uses `file.csv` when it exists.
 
 ## Short interest
 
@@ -46,11 +45,11 @@ history combined with FINRA releases, already mapped to PERMNO). Used columns:
 | `available_date` | First date the observation was public (may be blank) |
 | `short_shares` | Shares sold short, in actual shares |
 
-`source`, `available_date_source`, `match_status`, and
-`duplicate_permno_date` are kept for auditing and not used.
+`source`, `available_date_source`, `match_status` and
+`duplicate_permno_date` are not used.
 
-Confirmed by Appendix D item 30: `shortint` = shares shorted / shares
-outstanding, updated monthly. Assumptions not confirmed by the sources
+From Appendix D item 30: `shortint` = shares shorted / shares outstanding,
+updated monthly. Our own assumptions, not stated in the paper
 (`read_short_interest` in
 [`scs_build_monthly_signal_panel.m`](../code/scs_build_monthly_signal_panel.m)):
 
@@ -62,15 +61,14 @@ outstanding, updated monthly. Assumptions not confirmed by the sources
    among rows with the same PERMNO and `available_date`, the latest
    `short_date` is kept.
 
-Only cross-sectional ranks enter the portfolios, so the share units of
-`short_shares` relative to CRSP `shrout` do not matter.
+Only cross-sectional ranks enter the portfolios, so the units of
+`short_shares` relative to CRSP `shrout` don't matter.
 
-## Current blockers
+## Status
 
-None in the received inventory, given the book-equity and short-interest
-assumptions above. Every column the code reads is present in
-`data_inventory.md`. The author-data path (`run_scs_author`) has been run in
-MATLAB R2026b; the raw-data path has not yet been run on the actual files.
+Every column the code reads is in `data_inventory.md`. Both the author-data
+run and the raw-data run have been done (the raw-data results use the
+adjusted samples described in the main README).
 
-Raw files, generated managed returns, and result files must remain outside the
-public repository.
+Raw files, generated portfolios and results stay out of the public
+repository.

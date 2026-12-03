@@ -1,10 +1,13 @@
 function run_weight_coverage()
+% Daily max missing-weight share over anomaly50 / anomaly1375 legs, Nov 1973 - Dec 2017,
+% and dates retained at several cutoffs. Needs work/coverage-observed/ and
+% monthly_signal_panel.mat; writes outputs/anomaly-weight-coverage*.csv
 repo='.';
 base='.';
 addpath(fullfile(repo,'code'));
 cfg=scs_config();
 source=fullfile(base,'work','coverage-observed');
-while ~isfile(fullfile(source,'ready.txt')), pause(10); end
+assert(isfile(fullfile(source,'ready.txt')),'run extract_observed.py first');
 state=load(fullfile(repo,'data','processed','scratch_work','monthly_signal_panel.mat'),'panel');
 panel=state.panel;
 clear state
@@ -84,7 +87,7 @@ for m=1:numel(months)
     stats{m}=table(string(dates,'yyyy-MM-dd'),max50,max1375,missingStocks,days.market_ok, ...
         'VariableNames',{'date','anomaly50_max_missing_leg_share','anomaly1375_max_missing_leg_share','missing_held_stocks','market_ok'});
     if mod(m,24)==0 || m==numel(months)
-        fprintf('Audited %d of %d months through %s.\n',m,numel(months),char(string(monthEnd,'yyyy-MM')));
+        fprintf('%d of %d months (%s)\n',m,numel(months),char(string(monthEnd,'yyyy-MM')));
         write_audit(vertcat(stats{1:m}),fullfile(base,'outputs'),m==numel(months));
     end
 end

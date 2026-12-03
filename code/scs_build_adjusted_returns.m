@@ -1,6 +1,9 @@
 function outputs = scs_build_adjusted_returns(panel, chunkRoot, indexPath, ...
         factorPath, outputRoot, config)
-%SCS_BUILD_MANAGED_RETURNS Create all four missing managed-return panels.
+% Same as scs_build_managed_returns, but a day on which a held stock has no
+% CRSP return is dropped (NaN for that day) instead of stopping the run.
+% Holdings drift only with observed returns. The gaps are saved and passed
+% to scs_write_adjusted_variants.
 
     if ~isfolder(outputRoot)
         mkdir(outputRoot);
@@ -32,7 +35,7 @@ function outputs = scs_build_adjusted_returns(panel, chunkRoot, indexPath, ...
         for chunk = 1:numel(chunks)
             loaded = load(fullfile(chunks(chunk).folder, chunks(chunk).name), ...
                 'daily');
-            daily = [daily; loaded.daily]; %#ok<AGROW>
+            daily = [daily; loaded.daily];
         end
         daily = sortrows(daily, {'date', 'permno'});
         assert_unique_daily(daily);
@@ -51,8 +54,7 @@ function outputs = scs_build_adjusted_returns(panel, chunkRoot, indexPath, ...
             anomalyBase, anomalyIds, anomalyAvailable);
         assert(isequal(anomalyDiagnostics.valid_columns(1:numel(anomalyIds)), ...
             anomalyBaseValid), ...
-            'SCS:BaseValidityMismatch', ...
-            'Anomaly base validity changed during nonlinear expansion.');
+            'anomaly base columns changed validity in scs_expand_nonlinear');
         [wfrBase, wfrBaseValid, wfrAvailable] = build_weights( ...
             formation, wfrColumns, ...
             config.minimum_market_cap_share);
@@ -60,8 +62,7 @@ function outputs = scs_build_adjusted_returns(panel, chunkRoot, indexPath, ...
             scs_expand_nonlinear(wfrBase, wfrIds, wfrAvailable);
         assert(isequal(wfrDiagnostics.valid_columns(1:numel(wfrIds)), ...
             wfrBaseValid), ...
-            'SCS:BaseValidityMismatch', ...
-            'WFR base validity changed during nonlinear expansion.');
+            'WFR base columns changed validity in scs_expand_nonlinear');
 
         outputs.dates{monthIndex} = dates;
         [anomalyReturns,anomalyGaps{monthIndex}] = apply_observed_returns( ...
@@ -73,7 +74,7 @@ function outputs = scs_build_adjusted_returns(panel, chunkRoot, indexPath, ...
         wfrReturns(:, ~wfrDiagnostics.valid_columns) = nan;
         outputs.wfr3400{monthIndex} = wfrReturns;
         if mod(monthIndex,24)==0
-            fprintf('Constructed managed returns through %s (%d of %d months).\n', ...
+            fprintf('managed returns through %s (%d of %d months)\n', ...
                 char(string(formationMonth,'yyyy-MM')),monthIndex,numel(monthsToRun));
         end
     end
@@ -87,11 +88,10 @@ function outputs = scs_build_adjusted_returns(panel, chunkRoot, indexPath, ...
     outputs.anomaly_names = anomalyNames;
     outputs.wfr_names = wfrNames;
     [found, rows] = ismember(outputs.date, indexReturns.date);
-    assert(all(found), 'SCS:MissingMarketReturn', ...
-        'Managed-return dates are missing from the CRSP index series.');
+    assert(all(found), ...
+        'some managed-return dates are not in the CRSP index file');
     assert(all(days(diff(outputs.date)) > 0), ...
-        'SCS:NonUniqueManagedDates', ...
-        'Managed-return dates must be unique and increasing.');
+        'managed-return dates not unique/increasing');
     expectedDates = indexReturns.date(indexReturns.date >= outputs.date(1) ...
         & indexReturns.date <= outputs.date(end));
     outputs.rme = indexReturns.rme(rows);
@@ -123,8 +123,7 @@ end
 
 function [matrix, formation] = align_returns(daily, dates, formation)
     assert(numel(unique(formation.permno)) == height(formation), ...
-        'SCS:DuplicateFormationStock', ...
-        'Formation panel contains duplicate PERMNO-month observations.');
+        'duplicate permno-month rows in formation panel');
     stocks = formation.permno;
     [foundStock, dailyStock] = ismember(daily.permno, stocks);
     daily = daily(foundStock, :);
@@ -139,8 +138,7 @@ end
 function assert_unique_daily(daily)
     group = findgroups(daily.date, daily.permno);
     counts = splitapply(@numel, daily.permno, group);
-    assert(all(counts == 1), 'SCS:DuplicateCRSPDaily', ...
-        'CRSP daily contains duplicate PERMNO-date observations.');
+    assert(all(counts == 1), 'duplicate permno-date rows in CRSP daily');
 end
 
 
@@ -170,7 +168,7 @@ function [out,gaps] = apply_observed_returns(weights, daily, dates, permnos)
             rows{day} = table(dates(day),strjoin(string(permnos(held)), '|'), ...
                 'VariableNames',{'date','missing_permnos'});
         end
-        % Mark unavailable returns as omitted; only observed returns update holdings.
+        % missing returns -> 0 so those holdings don't move (day is NaN above)
         r(missing) = 0;
         if ~any(held)
             out(day,:) = r' * holdings;

@@ -1,5 +1,6 @@
 function monthly = scs_add_crsp_signals(monthly, ff49Returns, dailySignals)
-%SCS_ADD_CRSP_SIGNALS Construct return-, trading-, and industry-based signals.
+% Return, trading and industry signals from CRSP monthly (Appendix D).
+% dailySignals (ivol, betaarb) can be empty.
 
     monthly = sortrows(monthly, {'permno', 'date'});
     groups = monthly.permno;
@@ -30,6 +31,7 @@ function monthly = scs_add_crsp_signals(monthly, ff49Returns, dailySignals)
         monthly.volume, groups, 1:3, monthKey, 3) ...
         ./ shroutLag1;
 
+    % ciss: log(ME_t-13 / ME_t-60) minus the log return over t-60..t-13
     logReturnSum = nan(height(monthly), 1);
     [~, first] = unique(groups, 'stable');
     first = [first; height(monthly) + 1];

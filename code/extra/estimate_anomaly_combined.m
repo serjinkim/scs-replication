@@ -1,4 +1,7 @@
 function estimate_anomaly_combined()
+% SCS on anomaly50/49 over Jul 1988 - Dec 2025, rescaled on the full sample.
+% Needs outputs/anomaly-extension/anomaly<n>_frozen_input.csv (finish_anomaly_extension);
+% writes anomaly<n>_combined_input.csv, models/ and combined_estimates.csv there
 base=fileparts(fileparts(fileparts(mfilename('fullpath'))));
 repo='.';
 addpath(fullfile(repo,'code'));
@@ -37,7 +40,7 @@ for n=[50,49]
             saved=load(out,'result');
             if isequaln(saved.result.cache_key,key), result=saved.result; end
         end
-        fprintf('Estimating %s.\n',id);
+        fprintf('estimating %s\n',id);
         if isempty(result), result=scs_run_l1l2_case(repo,path,ff5,mom,spec,out); end
         resultRow=table(family,n,string(suffix),result.observations,string(result.first_date), ...
             string(result.last_date),result.model.l2.optimal.kappa,result.model.l2.optimal.objective, ...
@@ -46,7 +49,7 @@ for n=[50,49]
             'l2_kappa','l2_cv_r2','l1l2_max_cv_r2'});
         summary=[summary;resultRow];
         writetable(summary,fullfile(root,'combined_estimates.csv'));
-        fprintf('Saved %s.\n',id);
+        fprintf('saved %s\n',id);
     end
 end
 end

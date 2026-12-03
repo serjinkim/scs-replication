@@ -1,3 +1,6 @@
+# Write CRSP daily returns, Nov 1973 - Dec 2017, to work/coverage-observed/<year>.bin
+# (int32 permno, int32 yyyymmdd, float64 ret per row) and ready.txt when done.
+# Needs data/raw/wrds/scs_crsp_daily_1963_latest.csv. Run from the repository root.
 from pathlib import Path
 from struct import Struct
 from math import isfinite

@@ -1,5 +1,6 @@
 function monthly = scs_prepare_crsp_monthly(path, securityPath, sicMap)
-%SCS_PREPARE_CRSP_MONTHLY Standardize CRSP CIZ monthly observations.
+% Read CRSP CIZ monthly file, attach security info (exchange, SIC, share
+% type) as of the prior month-end, and flag eligible US common stocks.
 
     required = {'permno', 'permco', 'mthcaldt', 'mthprc', 'mthcap', ...
         'mthret', 'mthretx', 'mthvol', 'shrout'};
@@ -28,13 +29,11 @@ function monthly = scs_prepare_crsp_monthly(path, securityPath, sicMap)
     conflict = find(~all(sameValues, 2), 1);
     if ~isempty(conflict)
         row = repeated(conflict);
-        error('SCS:ConflictingCRSPMonthly', ...
-            'Conflicting CRSP monthly records for PERMNO %d on %s in %s.', ...
+        error('conflicting CRSP monthly rows for permno %d on %s in %s', ...
             monthly.permno(row), char(string(monthly.date(row), 'yyyy-MM-dd')), path);
     end
     if ~isempty(repeated)
-        fprintf('CRSP monthly: collapsed %d repeated rows with identical model inputs.\n', ...
-            numel(repeated));
+        fprintf('CRSP monthly: dropped %d duplicate rows\n', numel(repeated));
         monthly(sameKey, :) = [];
     end
     monthly.formation_date = dateshift( ...
@@ -46,11 +45,9 @@ function monthly = scs_prepare_crsp_monthly(path, securityPath, sicMap)
     securitySubType = upper(strtrim(monthly.sec_securitysubtype));
     shareType = upper(strtrim(monthly.sec_sharetype));
     tradingStatus = upper(strtrim(monthly.sec_tradingstatusflg));
-    assert(any(usFlag == "Y"), 'SCS:UnknownUSIncorporationCode', ...
-        'Security history contains no USIncFlg=Y observations.');
+    assert(any(usFlag == "Y"), 'no USIncFlg=Y rows in security info');
     assert(any(securityType == "EQTY" & securitySubType == "COM"), ...
-        'SCS:UnknownCommonEquityCodes', ...
-        'Security history contains no EQTY/COM observations.');
+        'no EQTY/COM rows in security info');
     monthly.eligible = usFlag == "Y" & securityType == "EQTY" ...
         & securitySubType == "COM" & shareType == "NS" ...
         & tradingStatus == "A" & isfinite(monthly.me) & monthly.me > 0;
@@ -61,6 +58,5 @@ function monthly = scs_prepare_crsp_monthly(path, securityPath, sicMap)
     monthly = sortrows(monthly, {'permno', 'date'});
     duplicate = findgroups(monthly.permno, monthly.date);
     assert(max(splitapply(@numel, monthly.permno, duplicate)) == 1, ...
-        'SCS:DuplicateCRSPMonthly', ...
-        'CRSP monthly contains duplicate PERMNO-month observations.');
+        'duplicate permno-month rows in CRSP monthly');
 end

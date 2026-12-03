@@ -1,5 +1,6 @@
 function report = scs_check_inputs(dataRoot, config)
-%SCS_CHECK_INPUTS Resolve and validate every scratch-replication input.
+% Find all input files listed in config.file_names and check that the
+% Compustat and short interest files have the columns we need.
 
     fileNames = config.file_names;
     fields = fieldnames(fileNames);
@@ -11,7 +12,7 @@ function report = scs_check_inputs(dataRoot, config)
             paths.(id) = scs_find_input(dataRoot, fileNames.(id));
         catch exception
             paths.(id) = '';
-            errors{end + 1} = sprintf('%s: %s', id, exception.message); %#ok<AGROW>
+            errors{end + 1} = sprintf('%s: %s', id, exception.message);
         end
     end
 
@@ -32,10 +33,10 @@ function report = scs_check_inputs(dataRoot, config)
             options = detectImportOptions(paths.(id), 'FileType', 'text');
             present = lower(options.VariableNames);
             missing = setdiff(lower(requiredColumns.(id)), present);
-            assert(isempty(missing), 'SCS:MissingColumns', ...
-                'missing columns: %s', strjoin(missing, ', '));
+            assert(isempty(missing), ...
+                'missing columns %s', strjoin(missing, ', '));
         catch exception
-            errors{end + 1} = sprintf('%s: %s', id, exception.message); %#ok<AGROW>
+            errors{end + 1} = sprintf('%s: %s', id, exception.message);
         end
     end
 
@@ -47,7 +48,6 @@ function report = scs_check_inputs(dataRoot, config)
     report.checked_at_utc = char(datetime('now', 'TimeZone', 'UTC', ...
         'Format', 'yyyy-MM-dd''T''HH:mm:ssXXX'));
     if ~report.pass
-        error('SCS:PreflightFailed', ...
-            'Scratch-input preflight failed:\n- %s', strjoin(errors, '\n- '));
+        error('input check failed:\n- %s', strjoin(errors, '\n- '));
     end
 end

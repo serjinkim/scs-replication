@@ -1,6 +1,7 @@
 function result = scs_group_rolling_mean( ...
         values, groups, lags, timeKeys, minimumCount)
-%SCS_GROUP_ROLLING_MEAN Mean over explicitly listed monthly lags.
+% Mean of values at the listed lags within each group, if at least
+% minimumCount of them are available.
 
     values = values(:);
     groups = groups(:);
@@ -12,13 +13,11 @@ function result = scs_group_rolling_mean( ...
         minimumCount = 1;
     end
     assert(minimumCount >= 1 && minimumCount <= numel(lags), ...
-        'SCS:InvalidRollingMinimum', ...
-        'minimumCount must be between one and the number of lags.');
+        'minimumCount must be between 1 and numel(lags)');
     if useKeys
         timeKeys = double(timeKeys(:));
         assert(numel(timeKeys) == numel(values), ...
-            'SCS:RollingTimeSizeMismatch', ...
-            'Time keys and values must have equal length.');
+            'timeKeys and values differ in length');
     end
     [~, first] = unique(groups, 'stable');
     first = [first; numel(groups) + 1];
@@ -28,8 +27,7 @@ function result = scs_group_rolling_mean( ...
         if useKeys
             localKeys = timeKeys(rows);
             assert(numel(unique(localKeys)) == numel(localKeys), ...
-                'SCS:DuplicateGroupTimeKey', ...
-                'A group contains duplicate time keys.');
+                'duplicate time keys within a group');
             window = nan(numel(rows), numel(lags));
             for lagIndex = 1:numel(lags)
                 [found, source] = ismember( ...

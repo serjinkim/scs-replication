@@ -1,5 +1,6 @@
 function [dates, values] = scs_load_factor_matrix(ff5Path, momentumPath)
-%SCS_LOAD_FACTOR_MATRIX Load SMB, HML, MOM, RMW, and CMA in decimals.
+% Load daily SMB, HML, MOM, RMW, CMA (in decimals) from the FF5 and
+% momentum files.
 
     ff5 = read_factor_file(ff5Path, {'Mkt-RF', 'SMB', 'HML', ...
         'RMW', 'CMA', 'RF'});
@@ -8,14 +9,13 @@ function [dates, values] = scs_load_factor_matrix(ff5Path, momentumPath)
     joined = sortrows(joined, 'date');
     dates = datenum(joined.date);
     values = joined{:, {'smb', 'hml', 'mom', 'rmw', 'cma'}} / 100;
-    assert(all(diff(dates) > 0), 'SCS:NonUniqueFactorDates', ...
-        'Benchmark factor dates must be unique and increasing.');
-    assert(all(isfinite(values), 'all'), 'SCS:IncompleteBenchmarkFactors', ...
-        'Benchmark factor returns contain a missing/nonfinite value.');
+    assert(all(diff(dates) > 0), 'factor dates not unique/increasing');
+    assert(all(isfinite(values), 'all'), 'missing/nonfinite factor return');
 end
 
 
 function data = read_factor_file(path, expected)
+% CSV with date and factor columns; otherwise read as a raw Ken French file
     try
         data = scs_read_table(path, {});
         if ~ismember('date', data.Properties.VariableNames)

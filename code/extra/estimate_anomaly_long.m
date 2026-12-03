@@ -1,4 +1,7 @@
 function estimate_anomaly_long()
+% Coverage, inputs and SCS estimates for anomaly49 (from Nov 1973) and
+% anomaly1323 (from Feb 1974). Needs outputs/anomaly-long/components_49.mat
+% (build_anomaly_long(true)); writes coverage, inputs, models/ and estimates.csv there
 base=fileparts(fileparts(fileparts(mfilename('fullpath'))));
 root=fullfile(base,'outputs','anomaly-long');
 repo='.';
@@ -57,7 +60,7 @@ for n=[49,1323]
             set=struct('id',id,'path',path,'kfold',folds,'factor_count',n, ...
                 'paper_start',char(string(start,'yyyy-MM-dd')),'paper_end','','cache_version',cfg.cache_version);
             scs_evaluate_frozen_r2(repo,set,ff5,mom,'2017-12-31',root);
-            fprintf('Saved %s frozen extension.\n',id);
+            fprintf('saved %s frozen\n',id);
             continue
         end
         for rotate=[false,true]
@@ -66,7 +69,7 @@ for n=[49,1323]
             spec=struct('id',char(name),'cache_version',cfg.cache_version,'gridsize',100, ...
                 'rotate_pc',rotate,'devol',false,'kfold',folds,'expected_assets',n);
             dest=fullfile(root,'models',name+".mat");
-            fprintf('Estimating %s.\n',name);
+            fprintf('estimating %s\n',name);
             key=scs_cache_key({path,ff5,mom},spec);
             result=[];
             if isfile(dest)
@@ -79,7 +82,7 @@ for n=[49,1323]
                 max(result.model.l1l2.cv_objective,[],'all'), ...
                 'VariableNames',{'dataset','period','basis','observations','first_date','last_date','l2_kappa','l2_cv_r2','l1l2_max_cv_r2'})];
             writetable(summary,fullfile(root,'estimates.csv'));
-            fprintf('Saved %s.\n',name);
+            fprintf('saved %s\n',name);
         end
     end
 end

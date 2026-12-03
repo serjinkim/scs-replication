@@ -1,4 +1,7 @@
 function run_wfr_weight_raw()
+% Redo run_wfr_weight_fast from 1984 on with returns from work/wfr-observed/, check it
+% matches outputs/wfr-fast-coverage-by-date.csv and keep the fast rows before 1984.
+% Writes outputs/wfr-raw-coverage*.csv (read by build_wfr5_returns)
 repo='.';
 base='.';
 addpath(fullfile(repo,'code'));
@@ -21,10 +24,10 @@ calendar=sortrows(idx(idx.date>=datetime(1971,1,1) & idx.date<=datetime(2025,12,
 [~,pos]=ismember(calendar.date,idx.date);
 calendar.market_ok=marketOk(pos);
 calendar.month=dateshift(calendar.date,'end','month');
-checkpoint=readtable(fullfile(base,'outputs','wfr-fast-coverage-by-date.csv'),'TextType','string','DatetimeType','text');
-checkpoint.market_ok=logical(checkpoint.market_ok);
-reference=checkpoint(checkpoint.date>="1984-01-01",:);
-prefix=checkpoint(checkpoint.date<"1984-01-01",:);
+fastRun=readtable(fullfile(base,'outputs','wfr-fast-coverage-by-date.csv'),'TextType','string','DatetimeType','text');
+fastRun.market_ok=logical(fastRun.market_ok);
+reference=fastRun(fastRun.date>="1984-01-01",:);
+prefix=fastRun(fastRun.date<"1984-01-01",:);
 assert(~isempty(reference) && height(prefix)>0);
 months=unique(calendar.month(calendar.date>=datetime(1984,1,1)));
 ids=[cfg.wfr_ratio_ids,cfg.wfr_return_ids]; columns=strcat('wfr_',ids); assert(numel(ids)==80);
@@ -93,10 +96,11 @@ for m=1:numel(months)
         new=stats{m}.(name)(overlap);
         old=reference.(name)(rows(overlap));
         assert(all((new==old) | (isnan(new)&isnan(old)) | abs(new-old)<1e-12), ...
-            'Raw and cached missing-weight estimates differ.');
+            'raw and fast missing-weight shares differ');
     end
+    % 156 = months 1971-1983 taken from the fast run
     if mod(m,12)==0 || m==numel(months)
-        fprintf('Audited %d of %d months through %s.\n',m+156,numel(months)+156,char(string(monthEnd,'yyyy-MM')));
+        fprintf('%d of %d months (%s)\n',m+156,numel(months)+156,char(string(monthEnd,'yyyy-MM')));
         write_audit(vertcat(prefix,stats{1:m}),fullfile(base,'outputs'),m==numel(months));
     end
 end
@@ -116,7 +120,7 @@ function write_audit(daily,root,complete)
                 row=table(string(sets{k}),string(periods{p}),cap*100,numel(x),nnz(x<=cap+1e-12), ...
                     nnz(isinf(x)),nnz(~sample.market_ok),complete, ...
                     'VariableNames',{'dataset','period','cap_percent','trading_dates','retained_dates','undefined_portfolio_dates','missing_market_dates','complete'});
-                coverage=[coverage;row]; %#ok<AGROW>
+                coverage=[coverage;row];
             end
         end
     end

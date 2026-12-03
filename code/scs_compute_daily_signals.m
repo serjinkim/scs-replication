@@ -1,11 +1,13 @@
 function signals = scs_compute_daily_signals( ...
         dailyPath, factorPath, indexPath, workRoot, cacheVersion)
-%SCS_COMPUTE_DAILY_SIGNALS Build IVOL and beta from streamed daily moments.
+% IVOL and beta (Appendix D) from CRSP daily returns.
 %
-% Daily rows are reduced to PERMNO-month sufficient statistics in one pass.
-% IVOL uses the prior three calendar months of FF3 residuals. Beta uses up
-% to 60 prior months of daily returns against the CRSP equal-weighted index
-% and requires at least 36 represented calendar months.
+% Reads the daily file in chunks and keeps permno-month sums (n, sums of
+% squares and cross products), so the regressions never need all the daily
+% data in memory. IVOL: FF3 residual vol over the prior 3 calendar months.
+% Beta: on the CRSP EW index over up to 60 prior months, needs >= 36 months.
+% Daily raw returns are also saved by month in workRoot/daily_chunks for
+% the buy-and-hold portfolio returns.
 
     if ~isfolder(workRoot)
         mkdir(workRoot);
@@ -47,9 +49,8 @@ function signals = scs_compute_daily_signals( ...
             'SelectedVariableNames', {'PERMNO', 'DlyCalDt', 'DlyRet'}, ...
             'ReadSize', 1000000);
     catch exception
-        error('SCS:DailyDatastoreFailure', ...
-            ['Unable to stream %s. If this MATLAB release cannot stream ' ...
-             'CSV.GZ, decompress it once and update the input path.\n%s'], ...
+        error(['could not open %s (if this MATLAB cannot stream .csv.gz, ' ...
+             'gunzip it and update the path)\n%s'], ...
             dailyPath, exception.message);
     end
 
@@ -80,8 +81,8 @@ function signals = scs_compute_daily_signals( ...
         if isempty(chunk)
             continue
         end
-        % FF3 regressions use security excess returns. Monthly buy-and-hold
-        % portfolios must drift using raw security returns.
+        % excess returns for the FF3 regressions; the chunk files keep raw
+        % returns since the buy-and-hold portfolios drift with raw returns
         rawReturn = double(chunk.dlyret);
         y = rawReturn - factors.rf(factorRow);
         m = factors.mkt(factorRow);
@@ -112,15 +113,14 @@ function signals = scs_compute_daily_signals( ...
             splitapply(@sum, z .^ 2, group), ...
             splitapply(@sum, y .* z, group), ...
             'VariableNames', statistic_names());
-        accumulated = [accumulated; statistics]; %#ok<AGROW>
+        accumulated = [accumulated; statistics];
         if mod(chunkNumber, 20) == 0
             accumulated = consolidate(accumulated);
         end
     end
-    fprintf('CRSP daily: collapsed %d matching repeated rows across %d batches.\n', ...
+    fprintf('CRSP daily: dropped %d duplicate rows (%d chunks)\n', ...
         duplicateCount, chunkNumber);
     accumulated = consolidate(accumulated);
-    disp('Computing rolling daily signals from consolidated monthly statistics.');
     signals = rolling_signals(accumulated);
     save(cachePath, 'accumulated', 'signals', 'signature', '-v7.3');
 end
@@ -137,16 +137,14 @@ function [chunk, previous, removed] = collapse_repeated_dates(chunk, previous, p
     sameSecurity = chunk.permno(current) == chunk.permno(before);
     descending = chunk.permno(current) < chunk.permno(before) ...
         | (sameSecurity & chunk.date(current) < chunk.date(before));
-    assert(~any(descending), 'SCS:UnsortedCRSPDaily', ...
-        'Expected %s to be ordered by PERMNO and DlyCalDt.', path);
+    assert(~any(descending), '%s is not sorted by permno and DlyCalDt', path);
     repeated = current(sameSecurity & chunk.date(current) == chunk.date(before));
     value = chunk.dlyret(repeated);
     prior = chunk.dlyret(repeated - 1);
     conflict = find(~(value == prior | (isnan(value) & isnan(prior))), 1);
     if ~isempty(conflict)
         row = repeated(conflict);
-        error('SCS:ConflictingCRSPDaily', ...
-            'Conflicting returns for PERMNO %d on %s in %s.', ...
+        error('conflicting returns for permno %d on %s in %s', ...
             chunk.permno(row), char(string(chunk.date(row), 'yyyy-MM-dd')), path);
     end
     removed = numel(repeated);
@@ -167,7 +165,7 @@ function write_daily_chunks(root, chunkNumber, permno, date, ret, monthValue)
         path = fullfile(root, sprintf('%s_chunk_%05d.mat', ...
             monthKey, chunkNumber));
         daily = table(permno(selected), date(selected), ret(selected), ...
-            'VariableNames', {'permno', 'date', 'ret'}); %#ok<NASGU>
+            'VariableNames', {'permno', 'date', 'ret'});
         save(path, 'daily');
     end
 end
@@ -262,7 +260,6 @@ end
 
 function rf = lookup_rf(dates, factors)
     [found, row] = ismember(dates, factors.date);
-    assert(all(found), 'SCS:MissingRiskFreeDate', ...
-        'Daily CRSP index includes dates absent from the FF factor file.');
+    assert(all(found), 'CRSP daily index has dates missing from FF factors');
     rf = factors.rf(row);
 end

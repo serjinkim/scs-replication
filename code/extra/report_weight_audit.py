@@ -1,3 +1,6 @@
+# List the anomaly50/1375 dates with an undefined portfolio or missing market data.
+# Needs outputs/anomaly-weight-coverage-by-date.csv (run_weight_coverage) and
+# outputs/adjusted-date_exclusions.csv; writes outputs/anomaly-undefined-dates.csv.
 import csv
 from pathlib import Path
 p=Path('outputs')

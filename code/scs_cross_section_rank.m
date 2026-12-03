@@ -1,5 +1,5 @@
 function ranks = scs_cross_section_rank(values, dates)
-%SCS_CROSS_SECTION_RANK Average-tie rank divided by n+1 for each date.
+% Rank within each date, ties get the average rank, scaled by 1/(n+1).
 
     values = double(values(:));
     dates = dates(:);

@@ -1,6 +1,7 @@
 function panel = scs_build_monthly_signal_panel(monthly, annual, quarterly, ...
         ratioPath, shortPath, config)
-%SCS_BUILD_MONTHLY_SIGNAL_PANEL Assemble the 50 and 80 monthly signals.
+% Merge CRSP monthly with Compustat, WRDS ratios and short interest, and
+% build the 50 anomaly and 80 WFR signals.
 
     monthly = add_formation_values(monthly);
     annualVariables = {'be', 'prof', 'fscore', 'debtiss', 'repurch', ...
@@ -38,8 +39,8 @@ function panel = scs_build_monthly_signal_panel(monthly, annual, quarterly, ...
     panel.rome = panel.q_ibq ./ meLag4;
     panel.roa = panel.q_ibq ./ panel.q_lag3_atq;
 
-    % WFR item 61 (be, total book equity) is not in the WRDS ratio file; it
-    % is the annual Fama-French book equity used for value (see README).
+    % WFR item 61 (be) is not in the WRDS ratio file; use the annual FF
+    % book equity from the value signal instead (see README)
     ratioVariables = setdiff(config.wfr_ratio_ids, {'be'}, 'stable');
     ratios = scs_read_table(ratioPath, [{'permno', 'public_date'}, ...
         reshape(ratioVariables, 1, [])]);
@@ -60,13 +61,11 @@ function panel = scs_build_monthly_signal_panel(monthly, annual, quarterly, ...
         conflict = find(~all(matching, 2), 1);
         if ~isempty(conflict)
             row = repeated(conflict);
-            error('SCS:ConflictingFinancialRatios', ...
-                'Conflicting WRDS ratios for PERMNO %d on %s in %s.', ...
+            error('conflicting WRDS ratios for permno %d on %s in %s', ...
                 ratios.permno(row), char(string(ratios.public_date(row), 'yyyy-MM-dd')), ...
                 ratioPath);
         end
-        fprintf('WRDS financial ratios: collapsed %d repeated rows with matching ratios.\n', ...
-            numel(repeated));
+        fprintf('WRDS ratios: dropped %d duplicate rows\n', numel(repeated));
         ratios(repeated, :) = [];
     end
     assert_unique_keys(ratios, {'permno', 'public_date'}, ...
@@ -175,8 +174,7 @@ end
 function assert_unique_keys(data, keys, label)
     group = findgroups(data(:, keys));
     counts = splitapply(@numel, data.(keys{1}), group);
-    assert(all(counts == 1), 'SCS:DuplicateInputKey', ...
-        '%s contains duplicate keys.', label);
+    assert(all(counts == 1), 'duplicate keys in %s', label);
 end
 
 
@@ -191,8 +189,7 @@ function values = numeric_ratio(values, label)
     text = erase(text, "%");
     values = str2double(text);
     bad = ~missing & ~isfinite(values);
-    assert(~any(bad), 'SCS:NonNumericFinancialRatio', ...
-        'Financial-ratio field %s contains a nonnumeric value: %s', ...
+    assert(~any(bad), 'ratio %s: nonnumeric value %s', ...
         label, text(find(bad, 1)));
     values(missing) = nan;
 end
@@ -200,8 +197,8 @@ end
 
 function [income, balance] = quarterly_availability(quarterly)
 % Appendix D: quarterly items are used once announced (rdq) by the prior
-% month-end; BEQ and ATQ enter as BEQ_-3 and ATQ_-3, so they also need a
-% fiscal quarter-end at least three months before. If several reports
+% month-end. BEQ and ATQ enter as BEQ_-3 and ATQ_-3, so they also need the
+% fiscal quarter to have ended at least 3 months before. If several reports
 % become usable on the same date, keep the latest fiscal quarter.
     quarterly = quarterly(~isnat(quarterly.rdq), :);
     income = latest_per_key(quarterly(:, {'permno', 'datadate', 'rdq', ...
@@ -223,10 +220,10 @@ end
 
 
 function data = read_short_interest(path, config)
-% Combined Compustat/FINRA file already mapped to PERMNO. Assumptions
-% (data/README.md): a blank available_date is short_date + 14 days;
-% duplicate positions are averaged; for each release date the latest
-% position is kept.
+% Combined Compustat/FINRA file, already mapped to permno. Assumptions
+% (see data/README.md): blank available_date = short_date + 14 days,
+% duplicate positions are averaged, and for each release date we keep the
+% latest position.
     data = scs_read_table(path, ...
         {'permno', 'short_date', 'available_date', 'short_shares'});
     data.permno = scs_parse_numeric(data.permno, 'permno');

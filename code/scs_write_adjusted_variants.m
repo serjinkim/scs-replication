@@ -1,12 +1,16 @@
 function scs_write_adjusted_variants(out,gaps,absent,root,cfg)
+% Write the adjusted-sample CSVs (root/anomaly and root/wfr_after_1970) plus
+% coverage.csv, date_exclusions.csv and preparation_manifest.json.
+% Days with an incomplete portfolio return are dropped and listed. WFR starts
+% in the month of its first complete day on or after 1 Jan 1971.
 ids = {'anomaly50','anomaly1375','wfr80','wfr3400'};
 wfrIds = [cfg.wfr_ratio_ids,cfg.wfr_return_ids];
 names = {strcat('r_',cfg.anomaly_ids),out.anomaly_names,strcat('r_',wfrIds),out.wfr_names};
 paperEnd = datetime(cfg.paper_end);
-audit = table();
+excluded = table();
 coverage = table();
 manifest = struct('status','preparing','date_exclusions_file','date_exclusions.csv','coverage_file','coverage.csv','wfr_cutoff','1971-01-01', ...
-    'holding_rule','Unavailable stock returns leave the last marked holdings in place; observed returns update holdings on every date. Dates with incomplete portfolio returns are excluded.');
+    'holding_rule','missing return of a held stock: holdings unchanged, day dropped');
 for i = 1:numel(ids)
     id = ids{i};
     values = out.(id);
@@ -15,7 +19,7 @@ for i = 1:numel(ids)
     start = datetime(cfg.samples.(id).paper_start);
     if isWfr
         first = find(out.date >= datetime(1971,1,1) & valid,1);
-        assert(~isempty(first),'SCS:NoLaterWFR','No complete later returns for %s.',id);
+        assert(~isempty(first),'no complete returns after 1970 for %s',id);
         start = dateshift(out.date(first),'start','month');
     end
     folder = fullfile(root,'anomaly');
@@ -38,7 +42,7 @@ for i = 1:numel(ids)
     excludedStocks = [stocks(omit); strings(nnz(absent>=start),1)];
     records = table(string(excludedDates,'yyyy-MM-dd'),repmat(string(id),numel(excludedDates),1), ...
         excludedStocks,excludedReasons,'VariableNames',{'date','affected_series','missing_permnos','reason'});
-    audit = [audit;records];
+    excluded = [excluded;records];
     variants = {'paper','combined','frozen_extended'};
     if isWfr, variants{1} = 'later_through_2017'; end
     for v=1:3
@@ -48,7 +52,7 @@ for i = 1:numel(ids)
         keep = inRange & dates<=cutoff & valid;
         scale = valid & dates<=scaleEnd;
         if isWfr, scale=scale & inRange; end
-        assert(any(keep),'SCS:EmptyAdjustedSample','No observations for %s %s.',id,variants{v});
+        assert(any(keep),'no observations for %s %s',id,variants{v});
         volatility = std(values(scale,:),0,1);
         assert(all(volatility>0 & isfinite(volatility)));
         n = numel(names{i});
@@ -65,9 +69,9 @@ for i = 1:numel(ids)
     end
     manifest.samples.(id) = struct('start_month',char(string(start,'yyyy-MM')), ...
         'excluded_date_count',numel(excludedDates));
-    writetable(sortrows(audit,{'affected_series','date'}),fullfile(root,'date_exclusions.csv'));
+    writetable(sortrows(excluded,{'affected_series','date'}),fullfile(root,'date_exclusions.csv'));
     if i==numel(ids), manifest.status='prepared'; end
     scs_write_json(fullfile(root,'preparation_manifest.json'),manifest);
-    fprintf('Saved all adjusted variants for %s.\n',id);
+    fprintf('adjusted samples: %s\n',id);
 end
 end

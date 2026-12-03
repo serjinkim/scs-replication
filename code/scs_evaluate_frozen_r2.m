@@ -1,14 +1,14 @@
 function summary = scs_evaluate_frozen_r2(repoRoot, datasets, ff5Path, ...
         momentumPath, trainEnd, outputRoot)
-%SCS_EVALUATE_FROZEN_R2 Evaluate paper-fitted L2 models after 2017.
+% OOS R2 after 2017 for the L2 models fitted on the paper sample.
 
-% Hyperparameters, market betas, volatility scales, and PC rotations are
-% estimated through trainEnd and held fixed. No post-end observation enters
-% model selection or preprocessing.
+% kappa, market betas, vol scaling and PC rotations are all estimated
+% through trainEnd and then held fixed; data after trainEnd are only used
+% to evaluate.
 
     authorRoot = fullfile(repoRoot, 'scs-og-code');
     addpath(authorRoot, '-begin');
-    cleanup = onCleanup(@() rmpath(authorRoot)); %#ok<NASGU>
+    cleanup = onCleanup(@() rmpath(authorRoot));
     rows = cell(2 * numel(datasets), 1);
     cursor = 0;
     for i = 1:numel(datasets)
@@ -31,13 +31,13 @@ function summary = scs_evaluate_frozen_r2(repoRoot, datasets, ff5Path, ...
                 [specification.id '.mat']);
             result = load_or_run(repoRoot, dataset.path, ff5Path, ...
                 momentumPath, specification, resultPath);
-            % scs_run_l1l2_case removes its temporary author path.
+            % scs_run_l1l2_case takes scs-og-code off the path, add it back
             addpath(authorRoot, '-begin');
-            strict.expected_assets = dataset.factor_count;
-            strict.expected_start_month = dataset.paper_start;
-            strict.expected_end_month = dataset.paper_end;
+            spec.expected_assets = dataset.factor_count;
+            spec.expected_start_month = dataset.paper_start;
+            spec.expected_end_month = dataset.paper_end;
             [dates, returns, market] = scs_load_managed( ...
-                dataset.path, strict);
+                dataset.path, spec);
             [prepared, train, test] = scs_prepare_oos_returns( ...
                 dates, returns, market, trainEnd);
             if rotate
@@ -51,8 +51,7 @@ function summary = scs_evaluate_frozen_r2(repoRoot, datasets, ff5Path, ...
             fitted = regcov(testReturns) * coefficient;
             denominator = meanReturn' * meanReturn;
             assert(isfinite(denominator) && denominator > 0, ...
-                'SCS:UndefinedOOSR2', ...
-                'New-only mean returns have zero cross-sectional norm.');
+                'new-sample mean returns are all zero, R2 undefined');
             oosR2 = 1 - ((fitted - meanReturn)' ...
                 * (fitted - meanReturn)) / denominator;
             testDates = dates(test);
@@ -62,8 +61,7 @@ function summary = scs_evaluate_frozen_r2(repoRoot, datasets, ff5Path, ...
             actualTestMonth = dateshift(datetime(testDates(1), ...
                 'ConvertFrom', 'datenum'), 'start', 'month');
             assert(actualTestMonth == expectedTestMonth, ...
-                'SCS:UnexpectedOOSStart', ...
-                'Dataset %s does not begin its new-only sample in %s.', ...
+                '%s: new sample does not start in %s', ...
                 dataset.id, char(string(expectedTestMonth, 'yyyy-MM')));
             cursor = cursor + 1;
             rows{cursor} = table(string(dataset.id), string(label), ...

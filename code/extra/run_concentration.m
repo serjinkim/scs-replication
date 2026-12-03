@@ -1,10 +1,13 @@
 function run_concentration()
+% Missing-weight share of every anomaly portfolio (max over long/short leg),
+% each trading day of 2007. Needs work/coverage-observed/ and monthly_signal_panel.mat;
+% writes outputs/anomaly-2007-portfolio-missing-weight.csv
 repo='.';
 base='.';
 addpath(fullfile(repo,'code'));
 cfg=scs_config();
 source=fullfile(base,'work','coverage-observed');
-while ~isfile(fullfile(source,'ready.txt')), pause(10); end
+assert(isfile(fullfile(source,'ready.txt')),'run extract_observed.py first');
 state=load(fullfile(repo,'data','processed','scratch_work','monthly_signal_panel.mat'),'panel');
 panel=state.panel;
 clear state

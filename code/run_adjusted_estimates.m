@@ -1,13 +1,15 @@
 function run_adjusted_estimates()
+% Estimates on the adjusted samples written by scs_write_adjusted_variants,
+% for the anomaly and WFR (after 1970) families.
 families = {'anomaly',{'anomaly50','anomaly1375'},'paper'; ...
     'wfr_after_1970',{'wfr80','wfr3400'},'later_through_2017'};
 firstError = [];
 for i = 1:size(families,1)
     try
         run_family(families{i,:});
-        fprintf('Estimation completed for %s.\n',families{i,1});
+        fprintf('done: %s\n',families{i,1});
     catch exception
-        fprintf('Estimation failed for %s (%s): %s\n',families{i,1}, ...
+        fprintf('failed: %s (%s): %s\n',families{i,1}, ...
             exception.identifier,exception.message);
         if isempty(firstError), firstError = exception; end
     end
@@ -46,9 +48,9 @@ function run_family(family,candidates,baseline)
             ['managed_portfolios_' candidates{i} '_d_' variant '.csv'])), variants));
     end
     config.available_datasets = candidates(complete);
-    assert(~isempty(config.available_datasets), 'SCS:NoAvailableCases', ...
-        'No complete dataset is available for independent estimation.');
-    fprintf('Available original-date datasets: %s\n', ...
+    assert(~isempty(config.available_datasets), ...
+        'no complete dataset to estimate');
+    fprintf('datasets: %s\n', ...
         strjoin(config.available_datasets, ', '));
     folder = @(name) fullfile(outputRoot, name);
 
@@ -72,7 +74,7 @@ function run_family(family,candidates,baseline)
         folder('new_only'));
     scs_write_results(newOnly, folder('new_only'), []);
 
-    % Out-of-sample after 2017 with everything frozen at December 2017.
+    % post-2017 OOS, everything frozen at December 2017
     frozen = folder('post2017_frozen');
     frozenTable4 = table4_datasets(inputRoot, 'frozen_extended', config);
     if ~isempty(frozenTable4)
@@ -84,7 +86,7 @@ function run_family(family,candidates,baseline)
         table4_datasets(inputRoot, 'frozen_extended', config, true), ...
         ff5Path, momentumPath, config.paper_end, frozen);
 
-    % Comparisons: printed vs author vs rebuilt data, and every table.
+    % kappa and CV R2 in each sample
     writetable(sample_comparison(paper, combined, newOnly), ...
         fullfile(outputRoot, 'sample_comparison.csv'));
 end
@@ -146,7 +148,7 @@ function datasets = table4_datasets(inputRoot, variant, config, allFive)
     ids = intersect(ids, config.available_datasets, 'stable');
     datasets = struct([]);
     for i = 1:numel(ids)
-        datasets(i).id = ids{i}; %#ok<AGROW>
+        datasets(i).id = ids{i};
         datasets(i).path = fullfile(inputRoot, ...
             ['managed_portfolios_' ids{i} '_d_' variant '.csv']);
         datasets(i).kfold = config.samples.(ids{i}).kfold;

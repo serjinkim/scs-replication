@@ -1,12 +1,12 @@
 function check = scs_l2_check(returns, market, kappa, rotatePc, devol, authorB)
-%SCS_L2_CHECK Recompute the L2 SDF coefficients without the author's code.
+% Recompute the L2 SDF coefficients by hand, without the authors' code.
 %
 % Paper eq. (30): b = (Sigma + gamma*I)^(-1) * mu, gamma = tr(Sigma)/(T*kappa^2)
 % (kappa annualized with 252 days), on market-orthogonalized returns.
-% The author's regcov.m also shrinks Sigma toward a scaled identity with
-% weight n/(n+T), which the paper does not state; both versions are
-% reported as the largest coefficient difference relative to max|b|.
-% PC signs are arbitrary, so coefficients are compared in absolute value.
+% The authors' regcov.m also shrinks Sigma toward a scaled identity with
+% weight n/(n+T), which the paper doesn't mention. We report both versions
+% as the largest coefficient difference relative to max|b|.
+% PC signs are arbitrary, so we compare absolute values.
 
     beta = (market - mean(market))' * (returns - mean(returns)) ...
         / sum((market - mean(market)) .^ 2);

@@ -1,5 +1,5 @@
 function run_scs_replication(inputRoot, outputRoot, authorRoot)
-%RUN_SCS_REPLICATION Estimate the paper, combined, and new-sample results.
+% Estimate the paper, combined and new-sample results.
 %
 % inputRoot is the folder written by prepare_scs_inputs. authorRoot holds
 % run_scs_author output (default results/author) so author-data tables
@@ -116,14 +116,14 @@ end
 
 
 function datasets = table4_datasets(inputRoot, variant, config, allFive)
-% Table 4 uses the anomaly, WFR, and anomaly-interaction sets; the
-% post-2017 R-squared check uses all five.
+% Table 4 uses the anomaly, WFR and anomaly-interaction sets; the
+% post-2017 R2 uses all five.
     ids = {'anomaly50', 'wfr80', 'anomaly1375'};
     if nargin >= 4 && allFive
         ids = {'ff25', 'anomaly50', 'wfr80', 'anomaly1375', 'wfr3400'};
     end
     for i = 1:numel(ids)
-        datasets(i).id = ids{i}; %#ok<AGROW>
+        datasets(i).id = ids{i};
         datasets(i).path = fullfile(inputRoot, ...
             ['managed_portfolios_' ids{i} '_d_' variant '.csv']);
         datasets(i).kfold = config.samples.(ids{i}).kfold;

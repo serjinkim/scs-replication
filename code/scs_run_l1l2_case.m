@@ -1,15 +1,15 @@
 function result = scs_run_l1l2_case(repoRoot, inputPath, ff5Path, ...
         momentumPath, specification, outputPath)
-%SCS_RUN_L1L2_CASE Run one explicit raw/PC author-estimator case.
+% Run the (patched) author L1/L2 estimator on one managed-portfolio file,
+% raw or PC, and save the result struct to outputPath.
 
     authorRoot = fullfile(repoRoot, 'scs-og-code');
     compatRoot = fullfile(repoRoot, 'code', 'author_compat');
     assert(isfile(fullfile(compatRoot, 'SCS_L1L2est.m')), ...
-        'SCS:MissingAuthorCompatibilityFile', ...
-        'Missing audited compatibility file under code/author_compat.');
+        'missing code/author_compat/SCS_L1L2est.m');
     addpath(authorRoot, '-end');
     addpath(compatRoot, '-begin');
-    cleanup = onCleanup(@() cleanup_paths(authorRoot, compatRoot)); %#ok<NASGU>
+    cleanup = onCleanup(@() cleanup_paths(authorRoot, compatRoot));
     rng('default');
 
     [factorDates, factorReturns] = scs_load_factor_matrix( ...
@@ -28,8 +28,8 @@ function result = scs_run_l1l2_case(repoRoot, inputPath, ff5Path, ...
         market = market(keep);
     end
     if isfield(specification, 'sample_start') && ~isempty(specification.sample_start)
-        % New-sample-only estimate: keep later dates and, as in the paper,
-        % rescale each portfolio to the market's in-sample volatility.
+        % new-sample-only run: drop earlier dates and, as in the paper,
+        % rescale each portfolio to the market's in-sample volatility
         keep = dates >= datenum(char(specification.sample_start), 'yyyy-mm-dd');
         dates = dates(keep);
         returns = returns(keep, :);
@@ -83,8 +83,6 @@ function result = scs_run_l1l2_case(repoRoot, inputPath, ff5Path, ...
                 dates, returns, market, specification.kfold, 252);
         end
     end
-    result.created_at_utc = char(datetime('now', 'TimeZone', 'UTC', ...
-        'Format', 'yyyy-MM-dd''T''HH:mm:ssXXX'));
     folder = fileparts(outputPath);
     if ~isfolder(folder)
         mkdir(folder);
@@ -101,8 +99,8 @@ function model = extract_estimates(estimates, labels, rotatePc)
         'L1_nonzero_grid', 'L1L2_cv_objective', ...
         'L1L2_cv_standard_error', 'L1L2_cv_folds', ...
         'optimal_model_L1L2'};
-    assert(all(isfield(estimates, required)), 'SCS:IncompletePatchedResult', ...
-        'Patched estimator did not return all required arrays.');
+    assert(all(isfield(estimates, required)), ...
+        'patched SCS_L1L2est did not return all the fields we need');
     model.l2.kappa_grid = estimates.L2_kappa_grid;
     model.l2.penalty_grid = estimates.L2_penalty_grid;
     model.l2.degrees_of_freedom = estimates.L2_degrees_of_freedom;

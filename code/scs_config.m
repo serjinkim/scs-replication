@@ -1,5 +1,6 @@
 function config = scs_config()
-%SCS_CONFIG Fixed replication specification from the paper and appendix.
+% Settings for the replication: input file names, sample start dates,
+% signal lists (paper and Appendix D) and the author-code test cases.
 
     config.schema_version = 2;
     config.cache_version = 4;

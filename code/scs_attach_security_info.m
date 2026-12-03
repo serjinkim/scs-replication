@@ -1,6 +1,7 @@
 function monthly = scs_attach_security_info( ...
         monthly, securityPath, observationDate)
-%SCS_ATTACH_SECURITY_INFO Attach effective-dated exchange and SIC metadata.
+% Attach CRSP security info (exchange, SIC, share type, ...) in effect on
+% each row's observationDate; columns get the prefix sec_.
 
     if nargin < 3 || isempty(observationDate)
         observationDate = 'date';

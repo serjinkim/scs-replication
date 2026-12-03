@@ -1,10 +1,10 @@
 function scs_compare_tables(sources, targetPath, outputRoot)
-%SCS_COMPARE_TABLES Printed Tables 1-4 next to every generated version.
+% Put the printed Tables 1-4 next to each of our versions.
 %
 % sources is an N-by-2 cell array {label, result folder}; each folder may
 % contain table_01.csv ... table_04.csv. Missing tables are left blank.
-% PC signs are arbitrary, so PC coefficients should be read in absolute
-% value. Writes table_comparison.csv (Tables 1-3) and table4_comparison.csv.
+% PC signs are arbitrary, so compare PC coefficients in absolute value.
+% Writes table_comparison.csv (Tables 1-3) and table4_comparison.csv.
 
     targets = readtable(targetPath, 'TextType', 'string');
 

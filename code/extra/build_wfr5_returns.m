@@ -1,4 +1,7 @@
 function build_wfr5_returns()
+% WFR80 and WFR3400 daily returns, Jan 1971 - Dec 2025, with the 5% missing-weight screen.
+% Needs work/wfr-observed/, monthly_signal_panel.mat and
+% outputs/wfr-raw-coverage-by-date.csv (run_wfr_weight_raw); writes outputs/wfr5/
 repo='.';
 base='.';
 addpath(fullfile(repo,'code'));
@@ -88,6 +91,7 @@ for m=1:numel(months)
     shortGross=drift*negative;
     missingLong=missingDrift*positive;
     missingShort=missingDrift*negative;
+    % share of each leg's drifted weight with no return that day
     lp=missingLong./longGross;
     sp=missingShort./shortGross;
     both=max(lp,sp);
@@ -106,7 +110,7 @@ for m=1:numel(months)
     values80(rows(pass80),:)=managed(pass80,1:80);
     values3400(rows(pass3400),:)=managed(pass3400,:);
     if mod(m,24)==0 || m==numel(months)
-        fprintf('Built WFR returns for %d of %d months.\n',m,numel(months));
+        fprintf('WFR returns: %d of %d months\n',m,numel(months));
     end
 end
 coverage=table();
@@ -115,6 +119,9 @@ for n=[80,3400]
     if n==80, values=values80; else, values=values3400; end
     valid=all(isfinite(values),2);
     cutoff=calendar.date<=datetime(cfg.paper_end);
+    % later_through_2017: through 2017, scaled on through-2017 vol
+    % combined: all dates, scaled on all dates
+    % frozen_extended: all dates, scaled on through-2017 vol
     for variant=["later_through_2017","combined","frozen_extended"]
         keep=valid;
         scale=valid;

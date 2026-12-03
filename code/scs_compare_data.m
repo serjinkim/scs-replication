@@ -1,10 +1,11 @@
 function comparison = scs_compare_data(repoRoot, inputRoot, outputPath)
-%SCS_COMPARE_DATA Printed appendix means vs author data vs rebuilt data.
+% Compare printed appendix means, the authors' data and our rebuilt data.
 %
 % For every FF25, anomaly, and WFR portfolio: annualized mean return (%) in
 % the full paper sample, before 2005, and from 2005 (Online Appendix Tables
 % 1-2), and the daily correlation between the author and rebuilt series.
-% Pass inputRoot = '' to compare the author data with the printed values only.
+% With inputRoot = '' only the authors' data are compared to the printed
+% values.
 
     printed = readtable(fullfile(repoRoot, 'code', ...
         'published_appendix_means.csv'), 'TextType', 'string');

@@ -1,5 +1,5 @@
 function scs_require_columns(data, requiredColumns, label)
-%SCS_REQUIRE_COLUMNS Fail with an actionable schema mismatch.
+% Error if the table is missing any of the given columns.
 
     if nargin < 3
         label = 'table';
@@ -10,7 +10,6 @@ function scs_require_columns(data, requiredColumns, label)
     missing = setdiff(requiredColumns, data.Properties.VariableNames, ...
         'stable');
     if ~isempty(missing)
-        error('SCS:MissingColumns', '%s is missing required columns: %s', ...
-            label, strjoin(missing, ', '));
+        error('%s: missing columns %s', label, strjoin(missing, ', '));
     end
 end

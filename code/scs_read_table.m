@@ -1,8 +1,9 @@
 function data = scs_read_table(path, requiredColumns)
-%SCS_READ_TABLE Read CSV/CSV.GZ input and normalize column identifiers.
+% Read a CSV / CSV.GZ file with lowercase column names. If requiredColumns
+% is given, read only those and error if any is missing.
 
     path = char(path);
-    assert(isfile(path), 'SCS:MissingInput', 'Input does not exist: %s', path);
+    assert(isfile(path), 'file not found: %s', path);
     try
         options = detectImportOptions(path, 'FileType', 'text', ...
             'Delimiter', ',', 'VariableNamingRule', 'preserve');
@@ -14,26 +15,23 @@ function data = scs_read_table(path, requiredColumns)
                 normalizedSource);
             if ~all(found)
                 missing = normalizedRequired(~found);
-                error('SCS:MissingColumns', ...
-                    '%s is missing required columns: %s', ...
+                error('%s: missing columns %s', ...
                     path, strjoin(missing, ', '));
             end
             options.SelectedVariableNames = sourceNames(sourceIndex);
         end
         data = readtable(path, options);
     catch exception
-        error('SCS:InputReadFailure', ...
-            ['Unable to read %s. MATLAB must support direct CSV.GZ reading; ' ...
-             'otherwise decompress this one file without altering its contents.\n%s'], ...
-            path, exception.message);
+        error(['could not read %s (if this MATLAB cannot read .csv.gz, ' ...
+             'gunzip the file)\n%s'], path, exception.message);
     end
 
     names = data.Properties.VariableNames;
     normalized = normalize_names(names);
     data.Properties.VariableNames = normalized;
 
-    % A numeric column that is empty in the rows MATLAB samples is read as
-    % text; convert it back when every nonblank entry is a number.
+    % numeric columns that are blank in the rows MATLAB samples come in as
+    % text; convert back if every nonblank entry is a number
     for i = 1:width(data)
         values = data{:, i};
         if iscellstr(values) || isstring(values)

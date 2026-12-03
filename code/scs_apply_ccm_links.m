@@ -1,5 +1,6 @@
 function linked = scs_apply_ccm_links(data, links, dateVariable, config)
-%SCS_APPLY_CCM_LINKS Map GVKEY observations to effective-dated PERMNOs.
+% Map gvkey rows to permno using CCM links valid on the given date
+% (allowed link types/primary flags come from config).
 
     scs_require_columns(data, {'gvkey', dateVariable}, 'Compustat table');
     scs_require_columns(links, {'gvkey', 'lpermno', 'linkdt', 'linkenddt', ...
@@ -25,10 +26,8 @@ function linked = scs_apply_ccm_links(data, links, dateVariable, config)
     uniquePermnos = splitapply(@(x) numel(unique(x)), joined.permno, group);
     ambiguous = rowId(uniquePermnos > 1);
     if ~isempty(ambiguous)
-        error('SCS:AmbiguousCCMLink', ...
-            ['CCM produced multiple PERMNOs for %d Compustat observations. ' ...
-             'No unsupported tie-break is applied. First source row: %d.'], ...
-            numel(ambiguous), ambiguous(1));
+        error(['CCM links give more than one permno for %d Compustat ' ...
+             'rows (first row: %d)'], numel(ambiguous), ambiguous(1));
     end
     [~, keep] = unique(joined.scs_row_id, 'stable');
     linked = joined(keep, :);

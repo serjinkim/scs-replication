@@ -1,6 +1,7 @@
 function [annual, quarterly] = scs_prepare_compustat( ...
         annualPath, quarterlyPath, ccmPath, config)
-%SCS_PREPARE_COMPUSTAT Construct Appendix D accounting signal components.
+% Build the Appendix D accounting signals from Compustat annual and
+% quarterly data and map them to permno through the CCM links.
 
     links = scs_read_table(ccmPath, {'gvkey', 'lpermno', 'linkdt', ...
         'linkenddt', 'linktype', 'linkprim'});
@@ -24,16 +25,17 @@ function [annual, quarterly] = scs_prepare_compustat( ...
     key = findgroups(annual.permno, annual.info_year);
     counts = accumarray(key, 1);
     repeated = counts(key) > 1;
+    % more than one gvkey can link to the same permno and fiscal year; keep
+    % the latest report with datadate in or before the info year
     if any(repeated)
         eligible = ~repeated | year(annual.datadate) <= annual.info_year;
         annual = annual(eligible, :);
         tied = findgroups(annual.permno, annual.info_year, annual.datadate);
-        assert(all(accumarray(tied, 1) == 1), 'SCS:AmbiguousAnnualDate', ...
-            'Compustat reports are tied on PERMNO, information year, and fiscal date.');
+        assert(all(accumarray(tied, 1) == 1), ...
+            'Compustat annual: tie on permno, info year and datadate');
         [~, last] = unique(annual(:, {'permno', 'info_year'}), 'rows', 'last');
         annual = annual(sort(last), :);
-        fprintf(['Compustat annual: resolved %d repeated security-year keys ' ...
-            'using the latest fiscal date through December of the information year.\n'], ...
+        fprintf('Compustat annual: %d repeated permno-years\n', ...
             nnz(counts > 1));
     end
 
@@ -155,12 +157,12 @@ function data = add_quarterly_signals(data)
     quarterKey = 4 * double(data.fyearq) + double(data.fqtr);
     data.beq = ff_book_equity(data.seqq, data.ceqq, data.pstkq, ...
         data.atq - data.ltq, data.txditcq, data.pstkrq, nan);
-    % Fiscal year-end changes can reuse a quarter label for distinct reports.
-    % Keep both accounting reports, but require an unambiguous SUE window.
+    % after a fiscal year-end change the same fyearq/fqtr can show up twice;
+    % skip those quarters when computing SUE
     keyGroups = findgroups(groups, quarterKey);
     keyCounts = accumarray(keyGroups, 1);
     unambiguousRows = find(keyCounts(keyGroups) == 1);
-    fprintf('Compustat SUE: %d ambiguous fiscal quarter keys across %d issuers.\n', ...
+    fprintf('Compustat SUE: %d repeated fiscal quarters (%d firms) skipped\n', ...
         sum(keyCounts > 1), numel(unique(groups(keyCounts(keyGroups) > 1))));
     groups = groups(unambiguousRows);
     quarterKey = quarterKey(unambiguousRows);

@@ -1,10 +1,13 @@
 function diagnose_nonlinear_formation()
+% Invalid nonlinear anomaly portfolios (squares, cubes, interactions) in three
+% months, with the number of eligible stocks and distinct raw values.
+% Needs monthly_signal_panel.mat; writes outputs/anomaly-nonlinear-formation-details.csv
 repo='.';
 base='.';
 addpath(fullfile(repo,'code'));
 cfg=scs_config();
 source=fullfile(base,'work','coverage-observed');
-while ~isfile(fullfile(source,'ready.txt')), pause(10); end
+assert(isfile(fullfile(source,'ready.txt')),'run extract_observed.py first');
 state=load(fullfile(repo,'data','processed','scratch_work','monthly_signal_panel.mat'),'panel');
 panel=state.panel;
 clear state

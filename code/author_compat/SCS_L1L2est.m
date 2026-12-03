@@ -1,8 +1,7 @@
-% Audited compatibility copy of scs-og-code/SCS_L1L2est.m.
-% Numerical estimator calls are unchanged. The copy only fixes the declared
-% function name, returns arrays already computed by the release, exposes the
-% selected-model fields, and honors plot_objective=false.
-% Original source SHA-256:
+% Our copy of scs-og-code/SCS_L1L2est.m. Estimation calls are the same; we
+% fixed the function name (was SCS_L2est), return the grids and CV results it
+% already computes, and skip the contour plot when plot_objective = false.
+% sha256 of the original file:
 % 74304db82004dc986e100579622510d2233d558d89923795829b547d7fa0081c
 %
 % complete set of tests for a given portfolio set; this file gets called up by main.m
@@ -380,7 +379,7 @@ p.optimal_model_L1L2.selection_bias_se = p.R2oos_bias_se_L1L2;
 estimates = p;
 
 
-%% Plot L1/L2 contour map only when plotting is requested
+%% Plot L1/L2 contour map (only if plots are on)
 if p.plot_objective
     plot_L1L2map(x, L1range, cv_test, 'elasticnet_contour', p);
 end

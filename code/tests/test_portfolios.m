@@ -3,7 +3,7 @@ function tests = test_portfolios
 end
 
 
-function testRankWeightsAreZeroCostAndUnitGross(testCase)
+function testRankWeights(testCase)
     signal = [1; 2; 3; 4];
     marketEquity = ones(4, 1);
     [weights, diagnostics] = scs_rank_weights( ...
@@ -14,7 +14,7 @@ function testRankWeightsAreZeroCostAndUnitGross(testCase)
 end
 
 
-function testLegitimateZeroReturnIsPreserved(testCase)
+function testZeroReturnKept(testCase)
     weights = [-0.5; 0.5];
     dailyReturns = [0.01, 0.01; -0.02, -0.02];
     result = scs_buy_and_hold_matrix(weights, dailyReturns);
@@ -22,7 +22,7 @@ function testLegitimateZeroReturnIsPreserved(testCase)
 end
 
 
-function testInvalidNonlinearColumnsAreFlagged(testCase)
+function testBadNonlinearColumns(testCase)
     base = [-0.5, 0; 0.5, 0];
     [~, ~, diagnostics] = scs_expand_nonlinear(base, {'a', 'b'});
     verifyTrue(testCase, diagnostics.valid_columns(1));
@@ -31,7 +31,7 @@ function testInvalidNonlinearColumnsAreFlagged(testCase)
 end
 
 
-function testNonlinearTermsDoNotTradeUnavailableStocks(testCase)
+function testNonlinearSkipsMissingStocks(testCase)
     base = [-0.5, -0.5; 0, 0.25; 0.5, 0.25; 0, 0];
     available = logical([1, 1; 1, 1; 1, 1; 0, 0]);
     [expanded, ~] = scs_expand_nonlinear(base, {'a', 'b'}, available);

@@ -1,16 +1,7 @@
 function run_scs_available()
-%RUN_SCS_REPLICATION Estimate the paper, combined, and new-sample results.
-%
-% inputRoot is the folder written by prepare_scs_inputs. authorRoot holds
-% run_scs_author output (default results/author) so author-data tables
-% appear in the comparisons. Output folders under outputRoot:
-%   paper/           paper sample (to Dec 2017): Figures 1-8, Tables 1-4
-%   combined/        paper start to the latest common date: Figures, Tables 1-3
-%   new_only/        Jan 2018 to the latest date only: Figures, Tables 1-3
-%   post2017_frozen/ models fitted through Dec 2017, evaluated after it:
-%                    table_04.csv and new_only_oos_r2.csv
-% plus data_comparison.csv, table_comparison.csv, table4_comparison.csv,
-% and sample_comparison.csv.
+% SCS estimates for ff25, anomaly50 and anomaly1375 on whatever is in
+% data/processed/managed_portfolios (needs all three variants per dataset).
+% Writes results/available_samples/; compares against results/author.
 
     repoRoot = '.';
     addpath(fullfile(repoRoot, 'code'));
@@ -32,9 +23,9 @@ function run_scs_available()
             ['managed_portfolios_' candidates{i} '_d_' variant '.csv'])), variants));
     end
     config.available_datasets = candidates(complete);
-    assert(~isempty(config.available_datasets), 'SCS:NoAvailableCases', ...
-        'No complete dataset is available for independent estimation.');
-    fprintf('Available original-date datasets: %s\n', ...
+    assert(~isempty(config.available_datasets), ...
+        'no dataset has all three input files');
+    fprintf('datasets: %s\n', ...
         strjoin(config.available_datasets, ', '));
     folder = @(name) fullfile(outputRoot, name);
 
@@ -49,7 +40,7 @@ function run_scs_available()
     end
     scs_write_results(paper, folder('paper'), table4);
 
-    % Combined sample and the new sample alone.
+    % combined sample and the new sample alone
     combined = run_case_set(repoRoot, inputRoot, 'combined', '', ff5Path, ...
         momentumPath, config, folder('combined'));
     scs_write_results(combined, folder('combined'), []);
@@ -58,7 +49,7 @@ function run_scs_available()
         folder('new_only'));
     scs_write_results(newOnly, folder('new_only'), []);
 
-    % Out-of-sample after 2017 with everything frozen at December 2017.
+    % post-2017 OOS with everything frozen at Dec 2017
     frozen = folder('post2017_frozen');
     frozenTable4 = table4_datasets(inputRoot, 'frozen_extended', config);
     if ~isempty(frozenTable4)
@@ -70,7 +61,7 @@ function run_scs_available()
         table4_datasets(inputRoot, 'frozen_extended', config, true), ...
         ff5Path, momentumPath, config.paper_end, frozen);
 
-    % Comparisons: printed vs author vs rebuilt data, and every table.
+    % compare data and tables with the paper and the author files
     scs_compare_data(repoRoot, inputRoot, ...
         fullfile(outputRoot, 'data_comparison.csv'));
     scs_compare_tables({'author', authorRoot; 'paper', folder('paper'); ...
@@ -129,8 +120,8 @@ end
 
 
 function datasets = table4_datasets(inputRoot, variant, config, allFive)
-% Table 4 uses the anomaly, WFR, and anomaly-interaction sets; the
-% post-2017 R-squared check uses all five.
+% Table 4 uses anomaly50, wfr80 and anomaly1375; the post-2017 R2
+% uses all five.
     ids = {'anomaly50', 'wfr80', 'anomaly1375'};
     if nargin >= 4 && allFive
         ids = {'ff25', 'anomaly50', 'wfr80', 'anomaly1375', 'wfr3400'};
@@ -138,7 +129,7 @@ function datasets = table4_datasets(inputRoot, variant, config, allFive)
     ids = intersect(ids, config.available_datasets, 'stable');
     datasets = struct([]);
     for i = 1:numel(ids)
-        datasets(i).id = ids{i}; %#ok<AGROW>
+        datasets(i).id = ids{i};
         datasets(i).path = fullfile(inputRoot, ...
             ['managed_portfolios_' ids{i} '_d_' variant '.csv']);
         datasets(i).kfold = config.samples.(ids{i}).kfold;
@@ -154,7 +145,7 @@ end
 
 
 function output = sample_comparison(paper, combined, newOnly)
-% Selected L2 shrinkage and its cross-validated R-squared in each sample.
+% L2 kappa and CV R2 in each sample.
     ids = fieldnames(paper);
     samples = {paper, combined, newOnly};
     names = {'paper', 'combined', 'new_only'};
