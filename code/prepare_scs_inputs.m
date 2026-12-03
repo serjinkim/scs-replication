@@ -20,7 +20,7 @@ function report = prepare_scs_inputs(dataRoot, outputRoot)
     addpath(fullfile(repoRoot, 'code'));
     config = scs_config();
 
-    preflight = scs_preflight_inputs(dataRoot, config);
+    preflight = scs_check_inputs(dataRoot, config);
     paths = preflight.paths;
     if ~isfolder(outputRoot)
         mkdir(outputRoot);
@@ -112,7 +112,7 @@ function coverage = write_coverage(outputRoot, config, ff25Report)
             variant = variants{j};
             path = fullfile(outputRoot, sprintf( ...
                 'managed_portfolios_%s_d_%s.csv', id, variant));
-            [serialDates, returns] = scs_load_managed_strict(path, struct());
+            [serialDates, returns] = scs_load_managed(path, struct());
             dates = datetime(serialDates, 'ConvertFrom', 'datenum');
             factors = size(returns, 2);
             assert(factors == config.samples.(id).factor_count, ...

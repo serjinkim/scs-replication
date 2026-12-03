@@ -1,4 +1,4 @@
-function tests = test_replication_contract
+function tests = test_pipeline
     tests = functiontests(localfunctions);
 end
 
@@ -13,11 +13,11 @@ function testZeroFactorReturnLoadsButMissingReturnFails(testCase)
         {'date', 'rme', 're_ew', 'r_test'});
     writetable(data, path);
     specification.expected_assets = 1;
-    [~, returns] = scs_load_managed_strict(path, specification);
+    [~, returns] = scs_load_managed(path, specification);
     verifyEqual(testCase, returns(1), 0);
     data.r_test(1) = nan;
     writetable(data, path);
-    verifyError(testCase, @() scs_load_managed_strict( ...
+    verifyError(testCase, @() scs_load_managed( ...
         path, specification), 'SCS:IncompleteManagedInput');
 end
 

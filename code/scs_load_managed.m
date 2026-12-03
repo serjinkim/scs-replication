@@ -1,6 +1,6 @@
 function [dates, returns, market, labels, data] = ...
-        scs_load_managed_strict(path, specification)
-%SCS_LOAD_MANAGED_STRICT Load a prepared panel without dropping assets/dates.
+        scs_load_managed(path, specification)
+%SCS_LOAD_MANAGED Load a prepared panel without dropping assets/dates.
 
     data = scs_read_table(path, []);
     scs_require_columns(data, {'date', 'rme', 're_ew'}, path);

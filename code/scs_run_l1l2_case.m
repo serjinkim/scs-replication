@@ -19,7 +19,7 @@ function result = scs_run_l1l2_case(repoRoot, inputPath, ff5Path, ...
     ff_factors_dates = factorDates;
 
     [dates, returns, market, labels] = ...
-        scs_load_managed_strict(inputPath, specification);
+        scs_load_managed(inputPath, specification);
     if isfield(specification, 'paper_end') && ~isempty(specification.paper_end)
         last = datenum(char(specification.paper_end), 'yyyy-mm-dd');
         keep = dates <= last;

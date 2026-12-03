@@ -16,20 +16,10 @@ if ~isempty(firstError), rethrow(firstError); end
 end
 
 function run_family(family,candidates,baseline)
-%RUN_SCS_REPLICATION Estimate the paper, combined, and new-sample results.
-%
-% inputRoot is the folder written by prepare_scs_inputs. authorRoot holds
-% run_scs_author output (default results/author) so author-data tables
-% appear in the comparisons. Output folders under outputRoot:
-%   paper/           paper sample (to Dec 2017): Figures 1-8, Tables 1-4
-%   combined/        paper start to the latest common date: Figures, Tables 1-3
-%   new_only/        Jan 2018 to the latest date only: Figures, Tables 1-3
-%   post2017_frozen/ models fitted through Dec 2017, evaluated after it:
-%                    table_04.csv and new_only_oos_r2.csv
-% plus data_comparison.csv, table_comparison.csv, table4_comparison.csv,
-% and sample_comparison.csv.
+% Same steps as run_scs_replication, on the inputs written by
+% scs_write_adjusted_variants (data/processed/adjusted_samples/<family>).
 
-    repoRoot = 'E:/AP_Project/scs-replication';
+    repoRoot = fileparts(fileparts(mfilename('fullpath')));
     addpath(fullfile(repoRoot, 'code'));
     inputRoot = fullfile(repoRoot, 'data', 'processed', 'adjusted_samples',family);
     outputRoot = fullfile(repoRoot, 'results', 'adjusted_samples',family);

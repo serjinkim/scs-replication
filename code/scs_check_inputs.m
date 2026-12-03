@@ -1,5 +1,5 @@
-function report = scs_preflight_inputs(dataRoot, config)
-%SCS_PREFLIGHT_INPUTS Resolve and validate every scratch-replication input.
+function report = scs_check_inputs(dataRoot, config)
+%SCS_CHECK_INPUTS Resolve and validate every scratch-replication input.
 
     fileNames = config.file_names;
     fields = fieldnames(fileNames);
